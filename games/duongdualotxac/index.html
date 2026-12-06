@@ -210,14 +210,7 @@
     }
 
     .tug-bar-outer {
-      position: relative;
-      height: clamp(20px, 2.8vh, 25px);
-      border-radius: 999px;
-      background: #3D2C2E;
-      border: 2.5px solid var(--ink);
-      box-shadow: 0 3px 0 var(--ink);
-      overflow: hidden;
-      display: flex;
+      display: none !important;
     }
 
     #tug-fill-left {
@@ -334,18 +327,9 @@
       display: inline-flex;
     }
 
-    /* ================= TOAST & BANNER OVERLAYS (IN MIDDLE 50%) ================= */
+    /* ================= TOAST & BANNER OVERLAYS ================= */
     #toast-layer {
-      position: absolute;
-      top: 40.2%;
-      left: 3%;
-      right: 3%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      pointer-events: none;
-      z-index: 16;
+      display: none !important;
     }
 
     .live-toast {
@@ -929,14 +913,14 @@
         <div class="intro-kicker" id="intro-kicker">✨ KỊCH BẢN MỚI • 12 CỔNG ĐỊNH MỆNH ✨</div>
         <div id="intro-title">Đám Cưới Người Yêu Cũ</div>
         <div id="intro-hook">NYC gửi thiệp mời cưới kèm dòng chữ 'Không đi là hèn' — Mặc gì tới dự cho ngầu?</div>
-        <div class="intro-cta">💬 Gõ 1 để LÀM ĐẸP • Gõ 2 để PHÁ ĐÁM • ❤️ Thả tim &amp; 🔗 Chia sẻ tiếp sức!</div>
+        <div class="intro-cta">💬 Gõ 1 chọn BÊN TRÁI • Gõ 2 chọn BÊN PHẢI • ❤️ Thả tim tiếp sức!</div>
       </div>
 
       <!-- LOWER-MIDDLE 15% HUD (ABOVE 15% SAFE ZONE) -->
       <div id="hud-lower">
         <div class="cmd-row">
-          <button class="cmd-btn left" id="btn-quick-1" type="button">✨ GÕ 1 • LÀM ĐẸP</button>
-          <button class="cmd-btn right" id="btn-quick-2" type="button">🤡 GÕ 2 • PHÁ ĐÁM</button>
+          <button class="cmd-btn left" id="btn-quick-1" type="button">✨ GÕ 1 • BÊN TRÁI</button>
+          <button class="cmd-btn right" id="btn-quick-2" type="button">⚡ GÕ 2 • BÊN PHẢI</button>
         </div>
 
         <div class="gift-safe-strip">
@@ -947,14 +931,14 @@
           <div class="mvp-card beauty">
             <div class="mvp-av" id="mvp-beauty-av">👑</div>
             <div class="mvp-info">
-              <div class="mvp-role">👑 Nhà Tạo Mẫu Top 1</div>
+              <div class="mvp-role">👑 Top 1 Bên Trái</div>
               <div class="mvp-name" id="mvp-beauty-name">Đang chờ...</div>
             </div>
           </div>
           <div class="mvp-card troll">
-            <div class="mvp-av" id="mvp-troll-av">🤡</div>
+            <div class="mvp-av" id="mvp-troll-av">⚡</div>
             <div class="mvp-info">
-              <div class="mvp-role">🤡 Thánh Troll Top 1</div>
+              <div class="mvp-role">⚡ Top 1 Bên Phải</div>
               <div class="mvp-name" id="mvp-troll-name">Đang chờ...</div>
             </div>
           </div>
@@ -1071,21 +1055,21 @@
         { id: 20, venue: "mansion", title: "Thử Việc Tập Đoàn Thời Trang", hook: "Tổng biên tập khó tính chấm điểm outfit ngay cửa — Đậu thẳng vòng gửi xe hay về nhà ngủ?" }
       ];
 
-      // Zero-Offset 12-Layer Metadata (giữ đúng zIndex trong SPEC)
+      // Smart Layering 12-Layer Metadata (6 Lớp trên người + 6 Lớp xung quanh không đè nhau)
       const LAYER_META = {
-        base_body:    { gate: 0,  zIndex: 0,  name: "Cơ thể gốc" },
-        makeup:       { gate: 1,  zIndex: 8,  name: "Trang điểm" },
-        hair_back:    { gate: 2,  zIndex: 3,  name: "Kiểu tóc" },
-        earrings:     { gate: 3,  zIndex: 9,  name: "Khuyên tai" },
-        eyewear:      { gate: 4,  zIndex: 10, name: "Kính mắt" },
-        socks:        { gate: 5,  zIndex: 4,  name: "Tất chân" },
-        footwear:     { gate: 6,  zIndex: 5,  name: "Giày dép" },
-        outfit:       { gate: 7,  zIndex: 6,  name: "Trang phục" },
-        necklace:     { gate: 8,  zIndex: 7,  name: "Vòng cổ" },
-        headpiece:    { gate: 9,  zIndex: 11, name: "Phụ kiện đầu" },
-        bg_aura:      { gate: 10, zIndex: 1,  name: "Hào quang" },
-        handheld_pet: { gate: 11, zIndex: 12, name: "Đạo cụ & Pet" },
-        vehicle:      { gate: 12, zIndex: 2,  name: "Phương tiện" }
+        base_body:  { gate: 0,  zIndex: 0,  name: "Cơ thể gốc" },
+        makeup:     { gate: 1,  zIndex: 8,  name: "Khuôn mặt & Makeup" },
+        hair_back:  { gate: 2,  zIndex: 3,  name: "Kiểu tóc (Sau + Mái)" },
+        eyewear:    { gate: 3,  zIndex: 10, name: "Kính mắt" },
+        outfit:     { gate: 4,  zIndex: 6,  name: "Trang phục ngắn" },
+        footwear:   { gate: 5,  zIndex: 5,  name: "Tất & Giày dép" },
+        headpiece:  { gate: 6,  zIndex: 11, name: "Phụ kiện đỉnh đầu" },
+        hand_right: { gate: 7,  zIndex: 12, name: "Đồ cầm tay phải" },
+        hand_left:  { gate: 8,  zIndex: 12, name: "Đồ cầm tay trái" },
+        pet:        { gate: 9,  zIndex: 13, name: "Thú cưng đi cạnh" },
+        bg_aura:    { gate: 10, zIndex: 1,  name: "Cánh & Hào quang" },
+        weather_fx: { gate: 11, zIndex: 14, name: "Hiệu ứng thời tiết" },
+        vehicle:    { gate: 12, zIndex: 2,  name: "Phương tiện phía sau" }
       };
 
       const GATES = [
@@ -1093,67 +1077,67 @@
           gate: 1, layerId: "makeup", zIndex: 8,
           leftName: "Layout Nữ Thần", rightName: "Mặt Nhọ Nồi",
           ttsLeft: "Quá đỉnh! Layout nữ thần long lanh, thần thái ngút trời luôn!",
-          ttsRight: "Ối giời ơi! Mặt nhọ nồi má hồng loang lổ, răng sún tấu hài rồi!"
+          ttsRight: "Ối giời ơi! Mặt nhọ nồi má hồng loang lổ, tấu hài hết nấc rồi!"
         },
         {
           gate: 2, layerId: "hair_back", zIndex: 3,
           leftName: "Tóc Mây Bồng Bềnh", rightName: "Tóc Tổ Quạ",
-          ttsLeft: "Tóc mây bồng bềnh óng ả, gió thổi phát là cả sảnh đổ gục!",
-          ttsRight: "Ối giời ơi, quả đầu tổ quạ dính rơm này ra đường chim nó làm tổ mất!"
+          ttsLeft: "Tóc mây bồng bềnh óng ả kẹp hoa đào, cả sảnh đổ gục!",
+          ttsRight: "Ối giời ơi, quả đầu tổ quạ rối bù thế này chim nó làm tổ mất!"
         },
         {
-          gate: 3, layerId: "earrings", zIndex: 9,
-          leftName: "Khuyên Ngọc Bích", rightName: "Kẹp Phơi Đồ",
-          ttsLeft: "Đôi khuyên ngọc bích sáng rực, quý phái hết nước chấm!",
-          ttsRight: "Đôi khuyên tai kẹp phơi đồ độc lạ Bình Dương khiến cả sảnh ngoái nhìn!"
-        },
-        {
-          gate: 4, layerId: "eyewear", zIndex: 10,
+          gate: 3, layerId: "eyewear", zIndex: 10,
           leftName: "Kính Hiệu Gucci", rightName: "Kính Bơi Mắt Lác",
-          ttsLeft: "Lên kính hiệu viền vàng, khí chất chị đại không đùa được đâu!",
-          ttsRight: "Đeo kính bơi hồng neon mắt lác thế này thì người yêu cũ cũng không nhận ra!"
+          ttsLeft: "Lên kính hiệu viền vàng hồng, khí chất chị đại không đùa được đâu!",
+          ttsRight: "Đeo kính bơi hồng neon thế này thì người yêu cũ cũng không nhận ra!"
         },
         {
-          gate: 5, layerId: "socks", zIndex: 4,
-          leftName: "Tất Lụa Hoa Văn", rightName: "Tất Rách Cọc Cạch",
-          ttsLeft: "Tất lụa ren trắng tinh tế từng chi tiết, chuẩn gu hoàng gia!",
-          ttsRight: "Soi kỹ tới tận đôi tất rách cọc cạch, phe Phá Đám không tha một ly!"
+          gate: 4, layerId: "outfit", zIndex: 6,
+          leftName: "Váy Tiên Nữ Ngắn", rightName: "Bao Tải Chắp Vá",
+          ttsLeft: "Váy tiên nữ lụa tơ tằm thêu hoa đào ngắn tôn dáng, chuẩn nữ chính!",
+          ttsRight: "Bộ cánh bao tải thời trang chắp vá, phong cách độc lạ cực cháy!"
         },
         {
-          gate: 6, layerId: "footwear", zIndex: 5,
-          leftName: "Cao Gót Pha Lê", rightName: "Dép Tổ Ong",
-          ttsLeft: "Cao gót pha lê lấp lánh ánh kim, bước đi nghe sang cả dãy phố!",
-          ttsRight: "Đôi dép tổ ong ngàn năm văn hiến dính bùn đất chính thức lên chân!"
+          gate: 5, layerId: "footwear", zIndex: 5,
+          leftName: "Tất Lụa & Pha Lê", rightName: "Tất Rách & Tổ Ong",
+          ttsLeft: "Tất lụa ren trắng phối cao gót pha lê lấp lánh, bước đi sang cả phố!",
+          ttsRight: "Tất rách cọc cạch đi kèm dép tổ ong ngàn năm văn hiến chính thức lên chân!"
         },
         {
-          gate: 7, layerId: "outfit", zIndex: 6,
-          leftName: "Váy Dạ Hội Vàng", rightName: "Bao Tải Chắp Vá",
-          ttsLeft: "Váy dạ hội phượng bào dát vàng lộng lẫy, đúng chuẩn nữ chính!",
-          ttsRight: "Bộ cánh bao tải thời trang chắp vá, phong cách đổ rác cực cháy!"
-        },
-        {
-          gate: 8, layerId: "necklace", zIndex: 7,
-          leftName: "Chuỗi Kim Cương", rightName: "Vòng Cổ Tỏi",
-          ttsLeft: "Chuỗi kim cương chói lóa cả khung hình, đại gia là đây chứ đâu!",
-          ttsRight: "Đeo vòng cổ tỏi trừ tà thế này thì ma chê quỷ hờn luôn rồi!"
-        },
-        {
-          gate: 9, layerId: "headpiece", zIndex: 11,
-          leftName: "Vương Miện Hoàng Gia", rightName: "Nồi Cơm Điện",
+          gate: 6, layerId: "headpiece", zIndex: 11,
+          leftName: "Vương Miện Ngọc", rightName: "Nồi Cơm Điện",
           ttsLeft: "Vương miện nữ hoàng đính ngọc trai phát sáng, khí chất vô đối!",
           ttsRight: "Nồi cơm điện úp ngược chống đạn kèm khăn mặt chính thức đội lên đầu!"
+        },
+        {
+          gate: 7, layerId: "hand_right", zIndex: 12,
+          leftName: "Đèn Lồng Hoa Tiên", rightName: "Muôi Múc Canh",
+          ttsLeft: "Tay xách đèn lồng hoa đào phát sáng, dịu dàng như tiên tử!",
+          ttsRight: "Tay cầm muôi gỗ múc canh đi ăn cỗ trả thù cực mạnh luôn!"
+        },
+        {
+          gate: 8, layerId: "hand_left", zIndex: 12,
+          leftName: "Quạt Lụa Hoàng Kim", rightName: "Chổi Rơm Quét Sân",
+          ttsLeft: "Phe phẩy quạt lụa cung đình thêu hoa, quý phái hết nước chấm!",
+          ttsRight: "Tay trái vác thêm cây chổi rơm quét sân, đúng chuẩn tấu hài đại chiến!"
+        },
+        {
+          gate: 9, layerId: "pet", zIndex: 13,
+          leftName: "Mèo Quý Tộc", rightName: "Vịt Kêu Quạc Quạc",
+          ttsLeft: "Bé mèo Ba Tư đội vương miện lon ton theo gót tiểu thư, cưng xỉu!",
+          ttsRight: "Con vịt vàng quàng khăn đỏ quạc quạc rùm beng cả đường hoa luôn!"
         },
         {
           gate: 10, layerId: "bg_aura", zIndex: 1,
           leftName: "Cánh Tiên Hào Quang", rightName: "Mây Đen Sấm Sét",
           ttsLeft: "Cánh tiên hào quang bung lụa rực rỡ như thiên thần hạ phàm!",
-          ttsRight: "Mang theo cả bầu trời mây đen sấm sét và đàn ruồi bước vào buổi tiệc!"
+          ttsRight: "Mang theo cả bầu trời mây đen sấm sét ầm ầm bước vào buổi tiệc!"
         },
         {
-          gate: 11, layerId: "handheld_pet", zIndex: 12,
-          leftName: "Túi Hiệu & Mèo Quý", rightName: "Muôi Canh & Vịt Kêu",
-          ttsLeft: "Túi hiệu dát vàng kèm mèo quý tộc đội mũ, sang chảnh tuyệt đối!",
-          ttsRight: "Tay cầm muôi múc canh dắt vịt kêu cạp cạp, chuẩn bị đi ăn cỗ trả thù!"
+          gate: 11, layerId: "weather_fx", zIndex: 14,
+          leftName: "Mưa Hoa & Kim Tuyến", rightName: "Đàn Ruồi & Lá Rụng",
+          ttsLeft: "Mưa hoa hồng rơi lả tả kèm ánh kim tuyến rực rỡ cả khung hình!",
+          ttsRight: "Ối giời ơi, đàn ruồi vo ve với lá khô bay mù trời xung quanh luôn rồi!"
         },
         {
           gate: 12, layerId: "vehicle", zIndex: 2,
@@ -1170,11 +1154,11 @@
       ];
 
       const MC_IDLE_LINES = [
-        "Cả nhà ơi gõ 1 để giải cứu nhan sắc, hoặc gõ 2 để phá đám tấu hài ngay nào!",
-        "Đừng quên thả tim liên tục để kích hoạt Cơn Mưa Thả Tim nhân đôi sức mạnh nhé!",
-        "Ai chia sẻ phiên live ngay lúc này sẽ nhận ngay buff tiếp sức siêu mạnh cho phe mình!",
-        "Cuộc đua đang quá kịch tính! Phe Giải Cứu và Phe Phá Đám bám đuổi sát nút từng điểm!",
-        "Nhanh tay gõ 1 hoặc 2 trước khi đồng hồ đếm ngược 3 giây cuối nhé mọi người ơi!"
+        "Cả nhà ơi mặc gì cho hợp hôm nay đây? Gõ 1 chọn bên trái hoặc gõ 2 chọn bên phải nhé!",
+        "Thích món đồ nào hơn thì gõ 1 hoặc 2 để ướm thử lên người ngay cho nóng nào!",
+        "Thả tim và chia sẻ live để giúp nhân vật chốt nhanh món đồ ưng ý nhất nhé!",
+        "Chuẩn bị mở tủ đồ tiếp theo rồi, không biết nên phối món nào cho thật nổi bật đây!",
+        "Nhanh tay gõ 1 hoặc 2 để chọn đồ trước khi đồng hồ đếm ngược 3 giây cuối nhé cả nhà!"
       ];
 
       const STATE_INTRO = "STATE_INTRO";
@@ -1436,9 +1420,21 @@
         hairFairy: new Image(),
         hairTroll: new Image(),
         paletteBeauty: new Image(),
+        paletteTroll: new Image(),
+        eyewearGucci: new Image(),
+        eyewearGoggles: new Image(),
+        shoesHeels: new Image(),
+        shoesSlipper: new Image(),
+        headCrown: new Image(),
+        headCooker: new Image(),
         propLadle: new Image(),
         propLantern: new Image(),
-        shoesSlipper: new Image(),
+        propFan: new Image(),
+        propBroom: new Image(),
+        petCat: new Image(),
+        petDuck: new Image(),
+        auraWings: new Image(),
+        auraCloud: new Image(),
         vehicleCarriage: new Image(),
         vehicleFerrari: new Image(),
         vehiclePig: new Image()
@@ -1449,20 +1445,59 @@
         outfitFairy: null,
         outfitTroll: null,
         hairFairy: null,
+        hairFairyBack: null,
+        hairFairyFront: null,
         hairTroll: null,
+        hairTrollBack: null,
+        hairTrollFront: null,
         paletteBeauty: null,
+        paletteTroll: null,
+        eyewearGucci: null,
+        eyewearGoggles: null,
+        shoesHeels: null,
+        shoesSlipper: null,
+        headCrown: null,
+        headCooker: null,
         propLadle: null,
         propLantern: null,
-        shoesSlipper: null,
+        propFan: null,
+        propBroom: null,
+        petCat: null,
+        petDuck: null,
+        auraWings: null,
+        auraCloud: null,
         vehicleCarriage: null,
         vehicleFerrari: null,
         vehiclePig: null
       };
 
-      function makeCutoutSprite(img, targetH = 900, flipX = false) {
+      // Kỹ thuật #2: Tách 1 file tóc thành Hair Back (sau đầu/vai) + Hair Front (tóc mái trên trán)
+      function splitHairBackFront(cutout, splitYRatio) {
+        if (!cutout) return { back: null, front: null };
+        const w = cutout.width, h = cutout.height;
+        const splitY = Math.round(h * splitYRatio);
+        const back = document.createElement("canvas");
+        back.width = w; back.height = h;
+        const bctx = back.getContext("2d");
+        bctx.drawImage(cutout, 0, 0);
+        // Xóa phần trán/mái trung tâm ở lớp back để giữ nguyên tóc sau lưng & lọn dưới tai
+        bctx.clearRect(Math.round(w * 0.30), Math.round(h * 0.25), Math.round(w * 0.40), Math.max(1, splitY - Math.round(h * 0.25)));
+
+        const front = document.createElement("canvas");
+        front.width = w; front.height = h;
+        const fctx = front.getContext("2d");
+        fctx.drawImage(cutout, 0, 0, w, splitY, 0, 0, w, splitY);
+        return { back, front };
+      }
+
+      function makeCutoutSprite(img, targetH = 900, opts = {}) {
         if (!img || !img.complete || img.naturalWidth === 0) return null;
+        const flipX = typeof opts === "boolean" ? opts : Boolean(opts.flipX);
+        const cropBottomPct = (opts && opts.cropBottomPct) ? opts.cropBottomPct : 1.0;
+        const removeInnerHoles = Boolean(opts && opts.removeInnerHoles);
+
         const w = Math.max(1, Math.round((img.naturalWidth * targetH) / img.naturalHeight));
-        const h = targetH;
+        const h = Math.max(1, Math.round(targetH * cropBottomPct));
         const off = document.createElement("canvas");
         off.width = w;
         off.height = h;
@@ -1471,22 +1506,23 @@
           octx.translate(w, 0);
           octx.scale(-1, 1);
         }
-        octx.drawImage(img, 0, 0, w, h);
+        octx.drawImage(img, 0, 0, w, targetH);
 
         try {
           const imgData = octx.getImageData(0, 0, w, h);
           const data = imgData.data;
-          const visited = new Uint8Array(w * h);
-          const queue = new Int32Array(w * h);
+          const total = w * h;
+          const visited = new Uint8Array(total);
+          const queue = new Int32Array(total);
           let head = 0, tail = 0;
 
-          // Pure white or near-white background removal
+          // Pure white / near-white JPEG background detector
           const isBg = (idx) => {
             const p = idx * 4;
             const r = data[p], g = data[p + 1], b = data[p + 2];
             const maxC = Math.max(r, g, b);
             const minC = Math.min(r, g, b);
-            return minC > 192 && (maxC - minC) < 32;
+            return minC > 205 && (maxC - minC) < 28;
           };
 
           for (let x = 0; x < w; x++) {
@@ -1513,6 +1549,68 @@
             if (cy < h - 1) { const n = cur + w; if (!visited[n] && isBg(n)) { visited[n] = 1; queue[tail++] = n; } }
           }
 
+          // Pass 2: Punch trapped pure-white holes inside hair loops / props / handles
+          if (removeInnerHoles) {
+            const seenHole = new Uint8Array(total);
+            const comp = new Int32Array(total);
+            const isHoleWhite = (idx) => {
+              const p = idx * 4;
+              if (data[p + 3] === 0) return false;
+              const r = data[p], g = data[p + 1], b = data[p + 2];
+              const maxC = Math.max(r, g, b);
+              const minC = Math.min(r, g, b);
+              return minC > 224 && (maxC - minC) < 18;
+            };
+            for (let i = 0; i < total; i++) {
+              if (visited[i] || seenHole[i] || !isHoleWhite(i)) continue;
+              let ch = 0, ct = 0;
+              seenHole[i] = 1;
+              comp[ct++] = i;
+              while (ch < ct) {
+                const cur = comp[ch++];
+                const cx = cur % w;
+                const cy = (cur - cx) / w;
+                if (cx > 0) { const n = cur - 1; if (!visited[n] && !seenHole[n] && isHoleWhite(n)) { seenHole[n] = 1; comp[ct++] = n; } }
+                if (cx < w - 1) { const n = cur + 1; if (!visited[n] && !seenHole[n] && isHoleWhite(n)) { seenHole[n] = 1; comp[ct++] = n; } }
+                if (cy > 0) { const n = cur - w; if (!visited[n] && !seenHole[n] && isHoleWhite(n)) { seenHole[n] = 1; comp[ct++] = n; } }
+                if (cy < h - 1) { const n = cur + w; if (!visited[n] && !seenHole[n] && isHoleWhite(n)) { seenHole[n] = 1; comp[ct++] = n; } }
+              }
+              if (ct >= 24) {
+                for (let k = 0; k < ct; k++) {
+                  const idx = comp[k];
+                  data[idx * 4 + 3] = 0;
+                  visited[idx] = 1;
+                }
+              }
+            }
+          }
+
+          // Pass 3: Soft edge de-fringing to eliminate white JPEG sticker halo
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              const p = idx * 4;
+              if (data[p + 3] === 0) continue;
+              const touchesBg = (data[(idx - 1) * 4 + 3] === 0) ||
+                (data[(idx + 1) * 4 + 3] === 0) ||
+                (data[(idx - w) * 4 + 3] === 0) ||
+                (data[(idx + w) * 4 + 3] === 0);
+              if (!touchesBg) continue;
+              const r = data[p], g = data[p + 1], b = data[p + 2];
+              const maxC = Math.max(r, g, b);
+              const minC = Math.min(r, g, b);
+              if (minC > 135 && (maxC - minC) < 34) {
+                const factor = Math.max(0.08, Math.min(1, (218 - minC) / 83));
+                data[p + 3] = Math.round(data[p + 3] * factor);
+                data[p] = Math.round(r * 0.82);
+                data[p + 1] = Math.round(g * 0.82);
+                data[p + 2] = Math.round(b * 0.82);
+              } else {
+                data[p + 3] = Math.min(data[p + 3], 224);
+              }
+            }
+          }
+
           octx.putImageData(imgData, 0, 0);
         } catch (e) {
           console.warn("Cutout fallback", e);
@@ -1524,24 +1622,46 @@
         ASSETS.bgGarden.src = "./assets/bg-garden.jpg";
 
         const configs = [
-          { key: "charBase", src: "./assets/char-base.jpg", h: 900 },
-          { key: "outfitFairy", src: "./assets/outfit-fairy.jpg", h: 860 },
-          { key: "outfitTroll", src: "./assets/outfit-troll.jpg", h: 860 },
-          { key: "hairFairy", src: "./assets/hair-fairy.jpg", h: 420 },
-          { key: "hairTroll", src: "./assets/hair-troll.jpg", h: 360 },
-          { key: "paletteBeauty", src: "./assets/palette-beauty.jpg", h: 260 },
-          { key: "propLadle", src: "./assets/prop-ladle.jpg", h: 280 },
-          { key: "propLantern", src: "./assets/prop-lantern.jpg", h: 320 },
-          { key: "shoesSlipper", src: "./assets/shoes-slipper.jpg", h: 220 },
-          { key: "vehicleCarriage", src: "./assets/vehicle-carriage.jpg", h: 560 },
-          { key: "vehicleFerrari", src: "./assets/vehicle-ferrari.jpg", h: 400 },
-          { key: "vehiclePig", src: "./assets/vehicle-pig.jpg", h: 440 }
+          { key: "charBase", src: "./assets/char-base.jpg", h: 900, opts: {} },
+          { key: "outfitFairy", src: "./assets/outfit-fairy.jpg", h: 928, opts: {} },
+          { key: "outfitTroll", src: "./assets/outfit-troll.jpg", h: 860, opts: { cropBottomPct: 0.695 } },
+          { key: "hairFairy", src: "./assets/hair-fairy.jpg", h: 420, opts: { removeInnerHoles: true } },
+          { key: "hairTroll", src: "./assets/hair-troll.jpg", h: 360, opts: { removeInnerHoles: true } },
+          { key: "paletteBeauty", src: "./assets/palette-beauty.jpg", h: 260, opts: {} },
+          { key: "paletteTroll", src: "./assets/palette-troll.jpg", h: 260, opts: {} },
+          { key: "eyewearGucci", src: "./assets/eyewear-gucci.jpg", h: 240, opts: {} },
+          { key: "eyewearGoggles", src: "./assets/eyewear-goggles.jpg", h: 240, opts: {} },
+          { key: "shoesHeels", src: "./assets/shoes-heels.jpg", h: 260, opts: {} },
+          { key: "shoesSlipper", src: "./assets/shoes-slipper.jpg", h: 220, opts: {} },
+          { key: "headCrown", src: "./assets/head-crown.jpg", h: 240, opts: {} },
+          { key: "headCooker", src: "./assets/head-cooker.jpg", h: 260, opts: {} },
+          { key: "propLadle", src: "./assets/prop-ladle.jpg", h: 280, opts: {} },
+          { key: "propLantern", src: "./assets/prop-lantern.jpg", h: 320, opts: { removeInnerHoles: true } },
+          { key: "propFan", src: "./assets/prop-fan.jpg", h: 300, opts: { removeInnerHoles: true } },
+          { key: "propBroom", src: "./assets/prop-broom.jpg", h: 320, opts: {} },
+          { key: "petCat", src: "./assets/pet-cat.jpg", h: 280, opts: {} },
+          { key: "petDuck", src: "./assets/pet-duck.jpg", h: 280, opts: {} },
+          { key: "auraWings", src: "./assets/aura-wings.jpg", h: 380, opts: { removeInnerHoles: true } },
+          { key: "auraCloud", src: "./assets/aura-cloud.jpg", h: 320, opts: {} },
+          { key: "vehicleCarriage", src: "./assets/vehicle-carriage.jpg", h: 560, opts: { removeInnerHoles: true } },
+          { key: "vehicleFerrari", src: "./assets/vehicle-ferrari.jpg", h: 400, opts: {} },
+          { key: "vehiclePig", src: "./assets/vehicle-pig.jpg", h: 440, opts: {} }
         ];
 
-        configs.forEach(({ key, src, h }) => {
+        configs.forEach(({ key, src, h, opts }) => {
           const img = ASSETS[key];
           img.onload = () => {
-            CUTOUTS[key] = makeCutoutSprite(img, h);
+            const spr = makeCutoutSprite(img, h, opts);
+            CUTOUTS[key] = spr;
+            if (key === "hairFairy") {
+              const split = splitHairBackFront(spr, 0.50);
+              CUTOUTS.hairFairyBack = split.back;
+              CUTOUTS.hairFairyFront = split.front;
+            } else if (key === "hairTroll") {
+              const split = splitHairBackFront(spr, 0.69);
+              CUTOUTS.hairTrollBack = split.back;
+              CUTOUTS.hairTrollFront = split.front;
+            }
           };
           img.src = src;
         });
@@ -2845,47 +2965,456 @@
       function drawManhuaFaceMakeup(ctx, side, reactType) {
         ctx.save();
         if (side === 1) {
-          // Layout Nữ Thần: Má hồng đào thanh tú, mi mắt long lanh, môi đỏ mọng
-          ctx.fillStyle = "rgba(255, 120, 160, 0.45)";
+          // Layout Nữ Thần: Má hồng đào thanh nhẹ, mắt sáng, môi hồng tự nhiên tại đúng y=171
+          ctx.fillStyle = "rgba(255, 130, 165, 0.28)";
           ctx.beginPath();
-          ctx.ellipse(284, 146, 12, 7, 0, 0, Math.PI * 2);
-          ctx.ellipse(316, 146, 12, 7, 0, 0, Math.PI * 2);
+          ctx.ellipse(280, 149, 10, 5.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(320, 149, 10, 5.5, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Delicate eye sparkles
-          ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+          ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
           ctx.beginPath();
-          ctx.arc(288, 136, 2.5, 0, Math.PI * 2);
-          ctx.arc(312, 136, 2.5, 0, Math.PI * 2);
+          ctx.arc(286, 131, 2, 0, Math.PI * 2);
+          ctx.arc(314, 131, 2, 0, Math.PI * 2);
           ctx.fill();
 
-          // Glossy cherry lips
-          ctx.fillStyle = "#FF3366";
+          // Môi son hồng đào tự nhiên tại y=171 (không đè lên mũi!)
+          ctx.fillStyle = "rgba(225, 62, 102, 0.72)";
           ctx.beginPath();
-          ctx.ellipse(300, 164, 7, 3.5, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Forehead bindi / peach blossom mark
-          ctx.fillStyle = "#FF4081";
-          ctx.beginPath();
-          ctx.ellipse(300, 122, 2.5, 4, 0, 0, Math.PI * 2);
+          ctx.ellipse(300, 171, 6.5, 2.4, 0, 0, Math.PI * 2);
           ctx.fill();
         } else if (side === 2) {
-          // Mặt Nhọ Nồi: Vệt nhọ nghẹ tấu hài đáng yêu ngay trên trán và má
-          ctx.fillStyle = "rgba(45, 35, 40, 0.68)";
+          // Mặt Nhọ Nồi: Vệt nhọ nghẹ mềm nhẹ trên má phải & trán (tránh chấm đỏ trên mũi)
+          ctx.fillStyle = "rgba(50, 42, 46, 0.48)";
           ctx.beginPath();
-          ctx.ellipse(310, 116, 11, 6, 0.25, 0, Math.PI * 2);
+          ctx.ellipse(314, 114, 9, 4.5, 0.25, 0, Math.PI * 2);
           ctx.fill();
           ctx.beginPath();
-          ctx.ellipse(320, 150, 9, 5, -0.2, 0, Math.PI * 2);
+          ctx.ellipse(318, 152, 8, 4.5, -0.2, 0, Math.PI * 2);
           ctx.fill();
+          ctx.fillStyle = "rgba(240, 105, 135, 0.35)";
           ctx.beginPath();
-          ctx.ellipse(298, 140, 5, 4, 0, 0, Math.PI * 2);
+          ctx.ellipse(280, 150, 8, 4.5, 0.1, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "rgba(255, 77, 109, 0.55)";
+        }
+        ctx.restore();
+      }
+
+      const MANHUA_INK = "#4D373B";
+
+      function traceManhuaLegPath(ctx, isLeft, startY, endY) {
+        // Bám sát chính xác từng điểm ảnh bắp chân & cổ chân của char-base.jpg
+        const ptsL = [
+          [706, 244.5, 288.0],
+          [742, 249.8, 286.2],
+          [777, 257.4, 284.2],
+          [812, 263.6, 287.0],
+          [847, 262.2, 290.2]
+        ];
+        const ptsR = [
+          [706, 311.5, 355.0],
+          [742, 313.2, 349.5],
+          [777, 315.2, 342.0],
+          [812, 313.0, 335.8],
+          [847, 309.2, 337.0]
+        ];
+        const pts = (isLeft ? ptsL : ptsR).filter(([y]) => y >= startY && y <= endY);
+        const top = isLeft ? [startY, 245.5, 287.5] : [startY, 312.5, 354.0];
+        const bot = isLeft ? [endY, 262.0, 290.2] : [endY, 309.2, 337.2];
+        const chain = [top, ...pts, bot];
+
+        ctx.beginPath();
+        ctx.moveTo(chain[0][1], chain[0][0]);
+        for (let i = 1; i < chain.length; i++) ctx.lineTo(chain[i][1], chain[i][0]);
+        for (let i = chain.length - 1; i >= 0; i--) ctx.lineTo(chain[i][2], chain[i][0]);
+        ctx.closePath();
+      }
+
+      function drawManhuaSocks(ctx, side) {
+        ctx.save();
+        ctx.lineWidth = 1.05;
+        ctx.strokeStyle = "rgba(77, 55, 59, 0.72)";
+        if (side === 1) {
+          // Tất lụa trắng bán trong suốt tạo khối 3D mềm mại ôm sát bắp chân
+          [true, false].forEach((isLeft) => {
+            const xMin = isLeft ? 244 : 309, xMax = isLeft ? 290 : 355;
+            const g = ctx.createLinearGradient(xMin, 706, xMax, 706);
+            g.addColorStop(0, "rgba(225, 215, 222, 0.68)");
+            g.addColorStop(0.45, "rgba(255, 253, 252, 0.86)");
+            g.addColorStop(1, "rgba(225, 215, 222, 0.68)");
+            ctx.fillStyle = g;
+            traceManhuaLegPath(ctx, isLeft, 706, 855);
+            ctx.fill();
+            ctx.stroke();
+
+            // Viền ren cổ tất mềm mại
+            const topL = isLeft ? 245 : 312, topR = isLeft ? 287.5 : 354;
+            ctx.fillStyle = "rgba(255, 236, 244, 0.92)";
+            drawRoundedRect(ctx, topL, 703, topR - topL, 6, 3);
+            ctx.fill();
+            ctx.stroke();
+          });
+        } else if (side === 2) {
+          // Tất len cọc cạch phối màu dịu có độ bóng trụ 3D (trái sọc xanh rêu dịu, phải tất kem rách)
+          ctx.save();
+          traceManhuaLegPath(ctx, true, 702, 856);
+          const lg = ctx.createLinearGradient(244, 702, 290, 702);
+          lg.addColorStop(0, "#4F7D46");
+          lg.addColorStop(0.45, "#7EB36E");
+          lg.addColorStop(1, "#4A7342");
+          ctx.fillStyle = lg;
+          ctx.fill();
+          ctx.clip();
+          ctx.fillStyle = "rgba(42, 72, 38, 0.65)";
+          for (let y = 716; y < 855; y += 20) ctx.fillRect(240, y, 58, 7);
+          ctx.restore();
+          traceManhuaLegPath(ctx, true, 702, 856);
+          ctx.stroke();
+
+          ctx.save();
+          traceManhuaLegPath(ctx, false, 748, 856);
+          const rg = ctx.createLinearGradient(309, 748, 349, 748);
+          rg.addColorStop(0, "#B8A58B");
+          rg.addColorStop(0.5, "#E2D3BC");
+          rg.addColorStop(1, "#AE9A7F");
+          ctx.fillStyle = rg;
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawManhuaFootwear(ctx, side) {
+        ctx.save();
+        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = MANHUA_INK;
+        if (side === 1) {
+          // Giày cao gót pha lê ôm kín tới đầu ngón chân (y=845..886)
+          [274, 326].forEach((fx) => {
+            const g = ctx.createLinearGradient(fx - 18, 845, fx + 18, 886);
+            g.addColorStop(0, "#E0FBFC");
+            g.addColorStop(0.55, "#80EDEB");
+            g.addColorStop(1, "#48CAE4");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(fx - 15, 847);
+            ctx.quadraticCurveTo(fx, 862, fx + 15, 847);
+            ctx.quadraticCurveTo(fx + 22, 870, fx + 16, 883);
+            ctx.quadraticCurveTo(fx, 889, fx - 16, 883);
+            ctx.quadraticCurveTo(fx - 22, 870, fx - 15, 847);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(fx - 13, 845);
+            ctx.quadraticCurveTo(fx, 851, fx + 13, 845);
+            ctx.stroke();
+            ctx.fillStyle = "#FFF8C9";
+            ctx.beginPath();
+            ctx.arc(fx, 870, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+        } else if (side === 2) {
+          // Đôi dép tổ ong phủ kín 2 bàn chân tới hết mũi ngón chân (y=848..888)
+          if (CUTOUTS.shoesSlipper) {
+            const sw = 48, sh = 46;
+            ctx.drawImage(CUTOUTS.shoesSlipper, 274 - sw / 2, 869 - sh / 2, sw, sh);
+            ctx.save();
+            ctx.translate(326, 869);
+            ctx.scale(-1, 1);
+            ctx.drawImage(CUTOUTS.shoesSlipper, -sw / 2, -sh / 2, sw, sh);
+            ctx.restore();
+          } else {
+            [274, 326].forEach((fx) => {
+              ctx.fillStyle = "#EDE0C4";
+              ctx.beginPath();
+              ctx.ellipse(fx, 869, 18, 18, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            });
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawManhuaEarrings(ctx, side) {
+        ctx.save();
+        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = MANHUA_INK;
+        if (side === 1) {
+          // Khuyên ngọc bích mảnh mai ôm dái tai (258, 146) & (342, 146)
+          [258, 342].forEach((ex) => {
+            ctx.fillStyle = "#F5D061";
+            ctx.beginPath();
+            ctx.arc(ex, 146, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            const jg = ctx.createLinearGradient(ex, 149, ex, 165);
+            jg.addColorStop(0, "#7EF9D0");
+            jg.addColorStop(1, "#08A878");
+            ctx.fillStyle = jg;
+            ctx.beginPath();
+            ctx.moveTo(ex, 149);
+            ctx.lineTo(ex + 4, 158);
+            ctx.lineTo(ex, 167);
+            ctx.lineTo(ex - 4, 158);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          });
+        } else if (side === 2) {
+          // Kẹp phơi đồ mini nét mảnh
+          const cols = ["#38BDF8", "#FB7185"];
+          [257, 343].forEach((ex, i) => {
+            ctx.save();
+            ctx.translate(ex, 147);
+            ctx.rotate(i === 0 ? 0.18 : -0.18);
+            ctx.fillStyle = cols[i];
+            drawRoundedRect(ctx, -3, 0, 6, 18, 1.5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#E2E8F0";
+            ctx.fillRect(-3.5, 7, 7, 2.5);
+            ctx.strokeRect(-3.5, 7, 7, 2.5);
+            ctx.restore();
+          });
+        }
+        ctx.restore();
+      }
+
+      function drawManhuaEyewear(ctx, side) {
+        ctx.save();
+        if (side === 1) {
+          // Kính râm gọng vàng mảnh sang trọng tại sống mũi (300, 132)
+          const lg = ctx.createLinearGradient(272, 126, 296, 140);
+          lg.addColorStop(0, "rgba(35, 22, 48, 0.86)");
+          lg.addColorStop(1, "rgba(92, 54, 108, 0.65)");
+          ctx.fillStyle = lg;
+          ctx.strokeStyle = "#E9C46A";
+          ctx.lineWidth = 1.6;
+          drawRoundedRect(ctx, 272, 126, 23, 14, 4);
+          ctx.fill();
+          ctx.stroke();
+          drawRoundedRect(ctx, 305, 126, 23, 14, 4);
+          ctx.fill();
+          ctx.stroke();
           ctx.beginPath();
-          ctx.ellipse(280, 148, 10, 6, 0.1, 0, Math.PI * 2);
+          ctx.moveTo(295, 130);
+          ctx.quadraticCurveTo(300, 128, 305, 130);
+          ctx.stroke();
+          // Lens gleam
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(276, 137); ctx.lineTo(283, 129);
+          ctx.moveTo(309, 137); ctx.lineTo(316, 129);
+          ctx.stroke();
+        } else if (side === 2) {
+          // Kính bơi hồng trong suốt nhẹ nhàng để vẫn lộ đôi mắt Manhua
+          ctx.strokeStyle = "#F472B6";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(260, 132);
+          ctx.lineTo(271, 132);
+          ctx.moveTo(329, 132);
+          ctx.lineTo(340, 132);
+          ctx.stroke();
+          for (const gx of [283, 317]) {
+            ctx.fillStyle = "rgba(125, 249, 255, 0.42)";
+            ctx.strokeStyle = "#EC4899";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(gx, 132, 12, 8.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.strokeStyle = "rgba(255,255,255,0.65)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(gx - 3, 130, 3, Math.PI, Math.PI * 1.6);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = "#EC4899";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(295, 132);
+          ctx.lineTo(305, 132);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawManhuaNecklace(ctx, side) {
+        ctx.save();
+        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = MANHUA_INK;
+        if (side === 1) {
+          // Dây chuyền bạch kim mặt kim cương xanh ôm cổ y=206..224
+          ctx.strokeStyle = "#E2E8F0";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(278, 206);
+          ctx.quadraticCurveTo(300, 224, 322, 206);
+          ctx.stroke();
+          ctx.strokeStyle = MANHUA_INK;
+          ctx.lineWidth = 0.9;
+          for (let i = -2; i <= 2; i++) {
+            const x = 300 + i * 7.5;
+            const y = 216 - Math.abs(i) * 2.2;
+            const s = i === 0 ? 5.2 : 3;
+            ctx.fillStyle = i === 0 ? "#67E8F9" : "#F8FAFC";
+            ctx.beginPath();
+            ctx.moveTo(x, y - s);
+            ctx.lineTo(x + s * 0.8, y);
+            ctx.lineTo(x, y + s * 1.15);
+            ctx.lineTo(x - s * 0.8, y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        } else if (side === 2) {
+          // Vòng cổ tỏi dây thừng mảnh hài hước
+          ctx.strokeStyle = "#B45309";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(276, 205);
+          ctx.quadraticCurveTo(300, 226, 324, 205);
+          ctx.stroke();
+          ctx.strokeStyle = MANHUA_INK;
+          ctx.lineWidth = 1;
+          for (let i = -2; i <= 2; i++) {
+            const gx = 300 + i * 9;
+            const gy = 218 - Math.abs(i) * 2.5;
+            ctx.fillStyle = "#FBF5E6";
+            ctx.beginPath();
+            ctx.moveTo(gx, gy - 5);
+            ctx.quadraticCurveTo(gx + 5.5, gy, gx + 4, gy + 5);
+            ctx.quadraticCurveTo(gx, gy + 7, gx - 4, gy + 5);
+            ctx.quadraticCurveTo(gx - 5.5, gy, gx, gy - 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawManhuaHeadpiece(ctx, side) {
+        ctx.save();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = MANHUA_INK;
+        if (side === 1) {
+          // Vương miện ngọc trai vàng mảnh tại đỉnh đầu y=50..76
+          const cg = ctx.createLinearGradient(272, 52, 328, 78);
+          cg.addColorStop(0, "#FFF3B0");
+          cg.addColorStop(0.5, "#F6C453");
+          cg.addColorStop(1, "#D97706");
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.moveTo(276, 78);
+          ctx.lineTo(272, 58);
+          ctx.lineTo(288, 68);
+          ctx.lineTo(300, 48);
+          ctx.lineTo(312, 68);
+          ctx.lineTo(328, 58);
+          ctx.lineTo(324, 78);
+          ctx.closePath();
           ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#FFFFFF";
+          for (const [px, py] of [[272, 56], [300, 46], [328, 56]]) {
+            ctx.beginPath();
+            ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#FB7185";
+          ctx.beginPath();
+          ctx.arc(300, 70, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (side === 2) {
+          // Nồi cơm điện mini úp ngược nét thanh mảnh
+          ctx.fillStyle = "#F8FAFC";
+          drawRoundedRect(ctx, 266, 78, 68, 9, 4);
+          ctx.fill();
+          ctx.stroke();
+          const rg = ctx.createLinearGradient(268, 40, 332, 80);
+          rg.addColorStop(0, "#F1F5F9");
+          rg.addColorStop(1, "#CBD5E1");
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.moveTo(268, 80);
+          ctx.lineTo(272, 46);
+          ctx.quadraticCurveTo(300, 38, 328, 46);
+          ctx.lineTo(332, 80);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#FB7185";
+          ctx.beginPath();
+          ctx.arc(285, 62, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#334155";
+          drawRoundedRect(ctx, 304, 58, 16, 9, 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawManhuaWeatherFX(ctx, side, t) {
+        ctx.save();
+        if (side === 1) {
+          // Mưa hoa hồng rơi & ánh kim tuyến lấp lánh quanh nhân vật
+          for (let i = 0; i < 14; i++) {
+            const px = 110 + ((i * 83 + Math.sin(t * 1.4 + i) * 35) % 380);
+            const py = (i * 71 + t * (75 + (i % 3) * 18)) % 860 + 20;
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(t * 2.2 + i);
+            ctx.fillStyle = i % 2 === 0 ? "rgba(255, 112, 166, 0.85)" : "rgba(255, 224, 102, 0.9)";
+            if (i % 3 === 0) {
+              drawStar(ctx, 0, 0, 4, 7, 2.5);
+            } else {
+              ctx.beginPath();
+              ctx.ellipse(0, 0, 8, 4.5, 0, 0, Math.PI * 2);
+            }
+            ctx.fill();
+            ctx.restore();
+          }
+        } else if (side === 2) {
+          // Đàn ruồi vo ve & lá khô rơi tấu hài xung quanh
+          for (let i = 0; i < 8; i++) {
+            const ang = t * (2.6 + (i % 3) * 0.5) + i * 0.8;
+            const fx = 300 + Math.cos(ang) * (110 + (i % 3) * 32);
+            const fy = 220 + (i * 75) + Math.sin(ang * 2) * 24;
+            ctx.save();
+            ctx.translate(fx, fy);
+            ctx.fillStyle = "#241D21";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 4.5, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            const flap = Math.sin(t * 48 + i) * 3;
+            ctx.fillStyle = "rgba(210, 235, 255, 0.78)";
+            ctx.beginPath();
+            ctx.ellipse(-2, -3 + flap * 0.3, 4, 2.2, -0.5, 0, Math.PI * 2);
+            ctx.ellipse(2, -3 - flap * 0.3, 4, 2.2, 0.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          for (let j = 0; j < 6; j++) {
+            const lx = 120 + ((j * 97 + Math.cos(t + j) * 28) % 360);
+            const ly = (j * 130 + t * 65) % 850 + 30;
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(t * 1.8 + j);
+            ctx.fillStyle = "#B45309";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 9, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
         }
         ctx.restore();
       }
@@ -2899,31 +3428,73 @@
 
         const hasManhuaBase = Boolean(CUTOUTS.charBase);
 
-        // 1. Back layers behind base_body
-        if (equipped.bg_aura) drawLayerBgAura(ctx, equipped.bg_aura, t);
-        if (equipped.vehicle) drawLayerVehicleBack(ctx, equipped.vehicle, t);
+        // Soft ground contact shadow under feet (y=882)
+        if (hasManhuaBase) {
+          ctx.save();
+          const sg = ctx.createRadialGradient(300, 882, 8, 300, 882, 68);
+          sg.addColorStop(0, "rgba(48, 32, 42, 0.32)");
+          sg.addColorStop(1, "rgba(48, 32, 42, 0)");
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.ellipse(300, 882, 68, 14, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
 
-        // Vehicle Back Sprite
-        if (equipped.vehicle === 1 && CUTOUTS.vehicleCarriage) {
+        // 1. Back layers behind base_body (Cánh/Mây, Phương tiện, Tóc sau)
+        if (equipped.bg_aura) {
+          if (hasManhuaBase && equipped.bg_aura === 1 && CUTOUTS.auraWings) {
+            const flutter = 1 + Math.sin(t * 5) * 0.04;
+            const dw = 400 * flutter;
+            const dh = (CUTOUTS.auraWings.height / CUTOUTS.auraWings.width) * dw;
+            ctx.save();
+            ctx.shadowColor = "rgba(255, 190, 210, 0.55)";
+            ctx.shadowBlur = 16;
+            ctx.drawImage(CUTOUTS.auraWings, 300 - dw / 2, 310 - dh / 2, dw, dh);
+            ctx.restore();
+          } else if (hasManhuaBase && equipped.bg_aura === 2 && CUTOUTS.auraCloud) {
+            const dw = 340;
+            const dh = (CUTOUTS.auraCloud.height / CUTOUTS.auraCloud.width) * dw;
+            ctx.save();
+            ctx.drawImage(CUTOUTS.auraCloud, 300 - dw / 2, -28 + Math.sin(t * 3) * 4, dw, dh);
+            ctx.restore();
+          } else {
+            drawLayerBgAura(ctx, equipped.bg_aura, t);
+          }
+        }
+        // Vehicle Back Sprite (chỉ vẽ vector fallback nếu chưa có sprite Manhua — bỏ đầu lợn hoạt hình cũ)
+        if (equipped.vehicle === 1 && CUTOUTS.vehicleFerrari) {
+          const fw = CUTOUTS.vehicleFerrari.width;
+          const fh = CUTOUTS.vehicleFerrari.height;
+          ctx.drawImage(CUTOUTS.vehicleFerrari, 300 - fw / 2, 745 - fh / 2, fw, fh);
+        } else if (equipped.vehicle === 1 && CUTOUTS.vehicleCarriage) {
           const cw = CUTOUTS.vehicleCarriage.width;
           const ch = CUTOUTS.vehicleCarriage.height;
           ctx.drawImage(CUTOUTS.vehicleCarriage, 300 - cw / 2, 700 - ch / 2, cw, ch);
-        } else if (equipped.vehicle === 1 && CUTOUTS.vehicleFerrari) {
-          const fw = CUTOUTS.vehicleFerrari.width;
-          const fh = CUTOUTS.vehicleFerrari.height;
-          ctx.drawImage(CUTOUTS.vehicleFerrari, 300 - fw / 2, 740 - fh / 2, fw, fh);
         } else if (equipped.vehicle === 2 && CUTOUTS.vehiclePig) {
-          const pw = CUTOUTS.vehiclePig.width;
-          const ph = CUTOUTS.vehiclePig.height;
-          ctx.drawImage(CUTOUTS.vehiclePig, 300 - pw / 2, 720 - ph / 2, pw, ph);
+          const pw = CUTOUTS.vehiclePig.width * 0.92;
+          const ph = CUTOUTS.vehiclePig.height * 0.92;
+          ctx.drawImage(CUTOUTS.vehiclePig, 300 - pw / 2, 735 - ph / 2, pw, ph);
+        } else if (equipped.vehicle) {
+          drawLayerVehicleBack(ctx, equipped.vehicle, t);
         }
 
-        // Hair back: NEVER draw fallback vector collar when Manhua base is active!
-        if (equipped.hair_back && !hasManhuaBase) {
-          drawLayerHairBack(ctx, equipped.hair_back, t);
+        // Kỹ thuật #2: Hair Back (chỉ vẽ phần tóc sau đầu/vai PHÍA SAU cơ thể gốc)
+        if (equipped.hair_back) {
+          if (hasManhuaBase) {
+            if (equipped.hair_back === 1 && CUTOUTS.hairFairyBack) {
+              const dw = 290, dh = (CUTOUTS.hairFairyBack.height / CUTOUTS.hairFairyBack.width) * dw;
+              ctx.drawImage(CUTOUTS.hairFairyBack, 300 - dw / 2, -20, dw, dh);
+            } else if (equipped.hair_back === 2 && CUTOUTS.hairTrollBack) {
+              const dw = 260, dh = (CUTOUTS.hairTrollBack.height / CUTOUTS.hairTrollBack.width) * dw;
+              ctx.drawImage(CUTOUTS.hairTrollBack, 300 - dw / 2, -46, dw, dh);
+            }
+          } else {
+            drawLayerHairBack(ctx, equipped.hair_back, t);
+          }
         }
 
-        // 2. Base body (z: 0) — Manhua Model chuẩn tỷ lệ
+        // 2. Base body (z: 0) — Manhua Model chuẩn tỷ lệ chữ A
         if (hasManhuaBase) {
           const bw = CUTOUTS.charBase.width;
           const bh = CUTOUTS.charBase.height;
@@ -2935,96 +3506,207 @@
           drawLayerBaseBody(ctx, reactType, Boolean(equipped.makeup), t);
         }
 
-        // 3. Front layers
-        if (equipped.socks && !hasManhuaBase) drawLayerSocks(ctx, equipped.socks);
-        if (equipped.footwear === 2 && CUTOUTS.shoesSlipper) {
-          const sw = CUTOUTS.shoesSlipper.width * 0.72;
-          const sh = CUTOUTS.shoesSlipper.height * 0.72;
-          ctx.drawImage(CUTOUTS.shoesSlipper, 300 - sw / 2, 775 - sh / 2, sw, sh);
-        } else if (equipped.footwear && !hasManhuaBase) {
-          drawLayerFootwear(ctx, equipped.footwear);
+        // 3. Front Body Layers (Không lớp nào che mất lớp nào!)
+        // Cổng 5: Tất & Giày dép — Luôn thấy rõ dưới chân vì cả 2 bộ váy đều ngắn ngang gối
+        if (equipped.footwear) {
+          if (hasManhuaBase) {
+            drawManhuaSocks(ctx, equipped.footwear);
+            ctx.save();
+            ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetY = 4;
+            drawManhuaFootwear(ctx, equipped.footwear);
+            ctx.restore();
+          } else if (equipped.footwear === 2 && CUTOUTS.shoesSlipper) {
+            const sw = CUTOUTS.shoesSlipper.width * 0.72;
+            const sh = CUTOUTS.shoesSlipper.height * 0.72;
+            ctx.drawImage(CUTOUTS.shoesSlipper, 300 - sw / 2, 775 - sh / 2, sw, sh);
+          } else {
+            drawLayerFootwear(ctx, equipped.footwear);
+          }
         }
 
-        // Outfits
+        // Cổng 4: Trang phục chính ngắn ngang gối (mở rộng vai ~5% để che trọn bờ vai gốc)
         if (equipped.outfit === 1 && CUTOUTS.outfitFairy) {
           const ow = CUTOUTS.outfitFairy.width;
           const oh = CUTOUTS.outfitFairy.height;
-          const scale = 860 / oh;
-          const dw = ow * scale;
-          const dh = oh * scale;
-          ctx.drawImage(CUTOUTS.outfitFairy, 300 - dw / 2, 455 - dh / 2 + 15, dw, dh);
+          const dh = 928;
+          const dw = ow * (dh / oh) * 1.055;
+          ctx.save();
+          ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetY = 4;
+          ctx.drawImage(CUTOUTS.outfitFairy, 300 - dw / 2, 11, dw, dh);
+          ctx.restore();
         } else if (equipped.outfit === 2 && CUTOUTS.outfitTroll) {
           const ow = CUTOUTS.outfitTroll.width;
           const oh = CUTOUTS.outfitTroll.height;
-          const scale = 860 / oh;
-          const dw = ow * scale;
-          const dh = oh * scale;
-          ctx.drawImage(CUTOUTS.outfitTroll, 300 - dw / 2, 455 - dh / 2 + 15, dw, dh);
+          const dh = Math.round(718 * 0.695);
+          const dw = ow * (dh / oh);
+          ctx.save();
+          ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetY = 4;
+          ctx.drawImage(CUTOUTS.outfitTroll, 300 - dw / 2, 180, dw, dh);
+          ctx.restore();
         } else if (equipped.outfit && !hasManhuaBase) {
           drawLayerOutfit(ctx, equipped.outfit);
         }
 
-        if (equipped.necklace && !hasManhuaBase) drawLayerNecklace(ctx, equipped.necklace);
-
-        // Makeup: Use precise face overlay when Manhua model is present
+        // Cổng 1: Khuôn mặt & Makeup
         if (equipped.makeup) {
+          if (hasManhuaBase) drawManhuaFaceMakeup(ctx, equipped.makeup, reactType);
+          else drawLayerMakeup(ctx, equipped.makeup, reactType);
+        }
+
+        // Cổng 3: Kính mắt Manhua căn đúng tầm mắt (span 269..330, y=136) + Drop Shadow
+        if (equipped.eyewear) {
           if (hasManhuaBase) {
-            drawManhuaFaceMakeup(ctx, equipped.makeup, reactType);
+            const spr = equipped.eyewear === 1 ? CUTOUTS.eyewearGucci : CUTOUTS.eyewearGoggles;
+            if (spr) {
+              const dw = equipped.eyewear === 1 ? 60 : 62;
+              const dh = (spr.height / spr.width) * dw;
+              ctx.save();
+              ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+              ctx.shadowBlur = 6;
+              ctx.shadowOffsetY = 4;
+              if (equipped.eyewear === 2) ctx.globalAlpha = 0.85;
+              ctx.drawImage(spr, 300 - dw / 2, 136 - dh / 2, dw, dh);
+              ctx.restore();
+            } else {
+              drawManhuaEyewear(ctx, equipped.eyewear);
+            }
           } else {
-            drawLayerMakeup(ctx, equipped.makeup, reactType);
+            drawLayerEyewear(ctx, equipped.eyewear);
           }
         }
 
-        if (equipped.earrings && !hasManhuaBase) drawLayerEarrings(ctx, equipped.earrings);
-        if (equipped.eyewear && !hasManhuaBase) drawLayerEyewear(ctx, equipped.eyewear);
-
-        // Hair front / Headpiece
-        if (equipped.hair_back === 1 || equipped.headpiece === 1) {
-          if (CUTOUTS.hairFairy) {
-            const hw = CUTOUTS.hairFairy.width;
-            const hh = CUTOUTS.hairFairy.height;
-            const scale = 360 / hw;
-            const dw = hw * scale;
-            const dh = hh * scale;
-            ctx.drawImage(CUTOUTS.hairFairy, 300 - dw / 2, 45, dw, dh);
+        // Kỹ thuật #2: Hair Front (chỉ vẽ tóc mái ôm trán phía trước mặt + Drop Shadow)
+        if (equipped.hair_back === 1) {
+          const spr = CUTOUTS.hairFairyFront || CUTOUTS.hairFairy;
+          if (spr) {
+            const dw = 290, dh = (spr.height / spr.width) * dw;
+            ctx.save();
+            ctx.shadowColor = "rgba(0, 0, 0, 0.32)";
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetY = 4;
+            ctx.drawImage(spr, 300 - dw / 2, -20, dw, dh);
+            ctx.restore();
           } else if (!hasManhuaBase) {
             drawLayerHairFront(ctx, 1);
           }
         } else if (equipped.hair_back === 2) {
-          if (CUTOUTS.hairTroll) {
-            const hw = CUTOUTS.hairTroll.width;
-            const hh = CUTOUTS.hairTroll.height;
-            const scale = 270 / hw;
-            const dw = hw * scale;
-            const dh = hh * scale;
-            ctx.drawImage(CUTOUTS.hairTroll, 300 - dw / 2, 45, dw, dh);
+          const spr = CUTOUTS.hairTrollFront || CUTOUTS.hairTroll;
+          if (spr) {
+            const dw = 260, dh = (spr.height / spr.width) * dw;
+            ctx.save();
+            ctx.shadowColor = "rgba(0, 0, 0, 0.32)";
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetY = 4;
+            ctx.drawImage(spr, 300 - dw / 2, -46, dw, dh);
+            ctx.restore();
           } else if (!hasManhuaBase) {
             drawLayerHairFront(ctx, 2);
           }
         } else if (!hasManhuaBase) {
           drawLayerHairFront(ctx, 0);
-          if (equipped.headpiece) drawLayerHeadpiece(ctx, equipped.headpiece);
         }
 
-        // Handheld props
-        if (equipped.handheld_pet === 1 && CUTOUTS.propLantern) {
-          const pw = CUTOUTS.propLantern.width;
-          const ph = CUTOUTS.propLantern.height;
-          const scale = 220 / ph;
-          const dw = pw * scale;
-          const dh = ph * scale;
-          ctx.drawImage(CUTOUTS.propLantern, 410 - dw / 2, 535 - dh / 2, dw, dh);
-        } else if (equipped.handheld_pet === 2 && CUTOUTS.propLadle) {
-          const pw = CUTOUTS.propLadle.width;
-          const ph = CUTOUTS.propLadle.height;
-          const scale = 200 / ph;
-          const dw = pw * scale;
-          const dh = ph * scale;
-          ctx.drawImage(CUTOUTS.propLadle, 410 - dw / 2, 535 - dw / 2, dw, dh);
-        } else if (equipped.handheld_pet && !hasManhuaBase) {
-          drawLayerHandheldPet(ctx, equipped.handheld_pet, t);
+        // Cổng 6: Phụ kiện đỉnh đầu (Vương Miện / Nồi Cơm Điện đặt gọn trên đỉnh đầu, không lọt vào búi tóc)
+        if (equipped.headpiece) {
+          if (hasManhuaBase) {
+            const spr = equipped.headpiece === 1 ? CUTOUTS.headCrown : CUTOUTS.headCooker;
+            if (spr) {
+              const dw = equipped.headpiece === 1 ? 84 : 102;
+              const dh = (spr.height / spr.width) * dw;
+              const topY = equipped.headpiece === 1 ? -8 : -32;
+              ctx.save();
+              ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+              ctx.shadowBlur = 6;
+              ctx.shadowOffsetY = 4;
+              ctx.drawImage(spr, 300 - dw / 2, topY, dw, dh);
+              ctx.restore();
+            } else {
+              drawManhuaHeadpiece(ctx, equipped.headpiece);
+            }
+          } else {
+            drawLayerHeadpiece(ctx, equipped.headpiece);
+          }
         }
-        if (equipped.vehicle) drawLayerVehicleFront(ctx, equipped.vehicle, t);
+
+        // 4. 6 Lớp Phụ Kiện Rời & Xung Quanh (Không che người!)
+        // Cổng 7: Đồ cầm tay phải — neo cán cầm vào đúng bàn tay phải (400, 474)
+        if (equipped.hand_right) {
+          const spr = equipped.hand_right === 1 ? CUTOUTS.propLantern : CUTOUTS.propLadle;
+          if (spr) {
+            const dh = equipped.hand_right === 1 ? 155 : 132;
+            const dw = spr.width * (dh / spr.height);
+            ctx.save();
+            ctx.translate(402, 474);
+            ctx.rotate(equipped.hand_right === 1 ? 0.05 : 0.30);
+            ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetY = 4;
+            if (equipped.hand_right === 1) {
+              // Móc treo đèn lồng (top 8%) móc vào ngón tay
+              ctx.drawImage(spr, -dw / 2, -dh * 0.08, dw, dh);
+            } else {
+              // Cán muôi canh (y ~ 45%) nằm trong lòng bàn tay
+              ctx.drawImage(spr, -dw * 0.72, -dh * 0.35, dw, dh);
+            }
+            ctx.restore();
+          }
+        }
+
+        // Cổng 8: Đồ cầm tay trái — neo tay cầm quạt/chổi vào đúng bàn tay trái (198, 474)
+        if (equipped.hand_left) {
+          const spr = equipped.hand_left === 1 ? CUTOUTS.propFan : CUTOUTS.propBroom;
+          if (spr) {
+            const dh = equipped.hand_left === 1 ? 148 : 190;
+            const dw = spr.width * (dh / spr.height);
+            ctx.save();
+            ctx.translate(196, 474);
+            ctx.rotate(equipped.hand_left === 1 ? -0.38 : -0.25);
+            ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetY = 4;
+            if (equipped.hand_left === 1) {
+              // Cán quạt gỗ (y ~ 72%) nằm gọn trong bàn tay, mặt quạt xòe ra ngoài phía trên
+              ctx.drawImage(spr, -dw / 2, -dh * 0.72, dw, dh);
+            } else {
+              // Cán chổi nằm trong lòng bàn tay
+              ctx.drawImage(spr, -dw * 0.35, -dh * 0.30, dw, dh);
+            }
+            ctx.restore();
+          }
+        }
+
+        // Cổng 9: Thú cưng đi bên cạnh (Mèo Quý Tộc / Vịt Kêu Quạc Quạc)
+        if (equipped.pet) {
+          const spr = equipped.pet === 1 ? CUTOUTS.petCat : CUTOUTS.petDuck;
+          if (spr) {
+            const dh = 148;
+            const dw = spr.width * (dh / spr.height);
+            const hop = equipped.pet === 2 ? Math.abs(Math.sin(t * 9)) * -10 : Math.sin(t * 4) * -3;
+            ctx.save();
+            ctx.fillStyle = "rgba(40, 25, 35, 0.25)";
+            ctx.beginPath();
+            ctx.ellipse(152, 878, 45, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowColor = "rgba(0, 0, 0, 0.32)";
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetY = 4;
+            ctx.drawImage(spr, 152 - dw / 2, 808 - dh / 2 + hop, dw, dh);
+            ctx.restore();
+          }
+        }
+
+        if (equipped.vehicle && !hasManhuaBase) drawLayerVehicleFront(ctx, equipped.vehicle, t);
+
+        // Cổng 11: Hiệu ứng thời tiết xung quanh tiền cảnh
+        if (equipped.weather_fx) {
+          drawManhuaWeatherFX(ctx, equipped.weather_fx, t);
+        }
 
         // Cute reaction FX icons on character
         if (reactType === "happy") {
@@ -3041,49 +3723,54 @@
         ctx.restore();
       }
 
-      // High-Fidelity 2D Item Preview on Approaching Glass Cards
+      // High-Fidelity 2D Item Preview on Approaching Glass Cards (Đủ 24 món đồ Manhua!)
       function drawGateItemPreview(ctx, layerId, side, cx, cy, size, t) {
         ctx.save();
         ctx.translate(cx, cy);
 
-        // Check if high-resolution sprite cutout is available for this item
-        let sprite = null;
-        let sprScale = 1.0;
-        if (layerId === "outfit") {
-          sprite = side === 1 ? CUTOUTS.outfitFairy : CUTOUTS.outfitTroll;
-          sprScale = (size * 0.88) / 860;
-        } else if (layerId === "hair_back" || layerId === "headpiece") {
-          if (side === 1 && CUTOUTS.hairFairy) {
-            sprite = CUTOUTS.hairFairy;
-            sprScale = (size * 0.82) / 420;
-          } else if (side === 2 && CUTOUTS.hairTroll) {
-            sprite = CUTOUTS.hairTroll;
-            sprScale = (size * 0.82) / 360;
-          }
-        } else if (layerId === "makeup") {
-          if (side === 1 && CUTOUTS.paletteBeauty) {
-            sprite = CUTOUTS.paletteBeauty;
-            sprScale = (size * 0.82) / 260;
-          }
-        } else if (layerId === "handheld_pet") {
-          sprite = side === 1 ? CUTOUTS.propLantern : CUTOUTS.propLadle;
-          sprScale = (size * 0.78) / 300;
-        } else if (layerId === "vehicle") {
-          if (side === 1) sprite = CUTOUTS.vehicleCarriage || CUTOUTS.vehicleFerrari;
-          else sprite = CUTOUTS.vehiclePig;
-          sprScale = (size * 0.92) / (side === 1 ? 520 : 440);
-        } else if (layerId === "footwear" && side === 2 && CUTOUTS.shoesSlipper) {
-          sprite = CUTOUTS.shoesSlipper;
-          sprScale = (size * 0.75) / 220;
-        }
+        const spriteMap = {
+          makeup:     side === 1 ? CUTOUTS.paletteBeauty : CUTOUTS.paletteTroll,
+          hair_back:  side === 1 ? CUTOUTS.hairFairy : CUTOUTS.hairTroll,
+          eyewear:    side === 1 ? CUTOUTS.eyewearGucci : CUTOUTS.eyewearGoggles,
+          outfit:     side === 1 ? CUTOUTS.outfitFairy : CUTOUTS.outfitTroll,
+          footwear:   side === 1 ? CUTOUTS.shoesHeels : CUTOUTS.shoesSlipper,
+          headpiece:  side === 1 ? CUTOUTS.headCrown : CUTOUTS.headCooker,
+          hand_right: side === 1 ? CUTOUTS.propLantern : CUTOUTS.propLadle,
+          hand_left:  side === 1 ? CUTOUTS.propFan : CUTOUTS.propBroom,
+          pet:        side === 1 ? CUTOUTS.petCat : CUTOUTS.petDuck,
+          bg_aura:    side === 1 ? CUTOUTS.auraWings : CUTOUTS.auraCloud,
+          vehicle:    side === 1 ? (CUTOUTS.vehicleFerrari || CUTOUTS.vehicleCarriage) : CUTOUTS.vehiclePig
+        };
 
+        const sprite = spriteMap[layerId];
         if (sprite) {
+          const sprScale = (size * 0.88) / Math.max(sprite.width, sprite.height);
           const sw = sprite.width * sprScale;
           const sh = sprite.height * sprScale;
-          ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
+          ctx.shadowColor = "rgba(0, 0, 0, 0.22)";
           ctx.shadowBlur = 10;
           ctx.shadowOffsetY = 4;
           ctx.drawImage(sprite, -sw / 2, -sh / 2, sw, sh);
+          ctx.restore();
+          return;
+        }
+
+        // Cổng 11 (weather_fx): Icon Thời tiết Manhua sắc nét (Hoa Hồng & Kim Tuyến vs Đàn Ruồi & Lá Khô)
+        if (layerId === "weather_fx") {
+          ctx.fillStyle = side === 1 ? "rgba(255, 240, 248, 0.92)" : "rgba(245, 242, 240, 0.92)";
+          ctx.strokeStyle = side === 1 ? "#06D6E8" : "#FF4D8D";
+          ctx.lineWidth = Math.max(1.8, size * 0.045);
+          ctx.beginPath();
+          ctx.arc(0, 0, size * 0.44, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = `${Math.round(size * 0.48)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(side === 1 ? "🌸" : "🪰", 0, 2);
+          ctx.font = `${Math.round(size * 0.24)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+          ctx.fillText(side === 1 ? "✨" : "🍂", size * 0.24, -size * 0.20);
           ctx.restore();
           return;
         }
@@ -3492,12 +4179,14 @@
         const side = parseCommentSide(comment);
         if (!side) return;
 
-        // Detect Betrayal / Quay Xe
+        // Detect đổi ý chọn đồ
+        const curGate = GATES[state.gateIndex];
+        const chosenName = curGate ? (side === 1 ? curGate.leftName : curGate.rightName) : "món đồ này";
         const prevSide = state.userTeams.get(user.uniqueId);
         if (prevSide && prevSide !== side) {
-          showToast(`⚠️ ${user.nickname} vừa quay xe sang ${side === 1 ? "Phe Giải Cứu" : "Phe Phá Đám"}!`, "betray");
+          showToast(`🔄 ${user.nickname} vừa đổi ý chọn ${chosenName}!`, "betray");
           sfx.screech();
-          mc.say(`${user.nickname} vừa quay xe khét lẹt sang ${side === 1 ? "Phe Giải Cứu" : "Phe Phá Đám"}!`);
+          mc.say(`${user.nickname} vừa đổi ý sang chọn ${chosenName} rồi kìa!`);
         }
         state.userTeams.set(user.uniqueId, side);
 
@@ -3559,8 +4248,10 @@
         addCombo(16);
         addUserScore(side, user, pts);
         sfx.share();
-        showToast(`🔗 Cảm ơn ${user.nickname} đã chia sẻ LIVE! Tiếp sức cực mạnh!`, "share");
-        mc.say(`Cảm ơn ${user.nickname} đã chia sẻ phiên live, tiếp thêm sức mạnh cho ${side === 1 ? "Phe Giải Cứu" : "Phe Phá Đám"}!`);
+        const curGate = GATES[state.gateIndex];
+        const shareItem = curGate ? (side === 1 ? curGate.leftName : curGate.rightName) : "món đồ này";
+        showToast(`🔗 Cảm ơn ${user.nickname} đã chia sẻ LIVE chọn ${shareItem}!`, "share");
+        mc.say(`Cảm ơn ${user.nickname} đã chia sẻ phiên live để chọn ${shareItem}!`);
 
         if (state.phase === STATE_GATE_RUN || state.phase === STATE_CLIMAX_GATE_12) {
           const pos = getGateTargetPos(side);
@@ -3587,16 +4278,18 @@
         const climaxMult = state.phase === STATE_CLIMAX_GATE_12 ? 2 : 1;
         const now = performance.now();
 
+        const curGate = GATES[state.gateIndex];
+        const giftItem = curGate ? (side === 1 ? curGate.leftName : curGate.rightName) : "món đồ này";
         if (tier === 1) {
           const pts = 25 * climaxMult;
           addUserScore(side, user, pts);
           addCombo(15);
-          const emoji = side === 1 ? "🌹" : "🍅";
+          const emoji = side === 1 ? "🌹" : "✨";
           for (let i = 0; i < 5; i++) {
             setTimeout(() => spawnAvatarProjectile(side, user, pts / 5, true, emoji), i * 55);
           }
-          showToast(`${emoji} ${user.nickname} tung chiêu Trợ Lực cho ${side === 1 ? "Phe Giải Cứu" : "Phe Phá Đám"}!`, "gift");
-          mc.say(`Cảm ơn ${user.nickname} vừa tung chiêu trợ lực cực chất!`);
+          showToast(`${emoji} ${user.nickname} chọn mạnh ${giftItem}!`, "gift");
+          mc.say(`Cảm ơn ${user.nickname} vừa bỏ phiếu cực mạnh cho món ${giftItem}!`);
         } else if (tier === 2) {
           const pts = 150 * climaxMult;
           addUserScore(side, user, pts);
@@ -3606,8 +4299,8 @@
           applyGatePoints(side, pts, pos.x, pos.y, true);
           sfx.lock();
           spawnParticles(pos.x, pos.y, "#FFD166", 24, "🔒");
-          showToast(`🔒 ${user.nickname} KHÓA XÍCH CỔNG ${side === 1 ? "GIẢI CỨU" : "PHÁ ĐÁM"} 4 giây!`, "gift");
-          mc.say(`Quá đỉnh! ${user.nickname} vừa khóa xích cổng ${side === 1 ? "Giải Cứu" : "Phá Đám"} trong 4 giây!`, true);
+          showToast(`🔒 ${user.nickname} CHỐT CỨNG ${giftItem} trong 4 giây!`, "gift");
+          mc.say(`Quá đỉnh! ${user.nickname} vừa chốt cứng món ${giftItem} trong 4 giây!`, true);
         } else {
           const pts = 500 * climaxMult;
           addUserScore(side, user, pts);
@@ -3618,26 +4311,25 @@
           state.lightningSide = side;
           sfx.thunder();
 
-          // Lột Xác Toàn Bộ / Nguyền Rủa Toàn Tập: đổi toàn bộ các lớp đã mặc sang 100% phe này!
+          // Đổi toàn bộ tủ đồ đã mặc theo lựa chọn này
           for (const g of GATES) {
             if (state.equipped[g.layerId]) {
               state.equipped[g.layerId] = side;
             }
           }
-          // Đảm bảo cổng hiện tại cũng dẫn tuyệt đối
           if (state.phase === STATE_GATE_RUN || state.phase === STATE_CLIMAX_GATE_12) {
             const pos = getGateTargetPos(side);
             applyGatePoints(side, pts, pos.x, pos.y, true);
           }
           state.reactType = side === 1 ? "happy" : "shock";
           state.reactUntil = now + 2200;
-          state.charBubble = side === 1 ? "LỘT XÁC TOÀN BỘ! ✨" : "TOANG TOÀN TẬP RỒI! 😱";
+          state.charBubble = side === 1 ? "ĐỔI BỘ SIÊU PHẨM! ✨" : "ĐỔI BỘ TẤU HÀI! 😱";
           state.charBubbleUntil = now + 2600;
           spawnParticles(state.W * 0.5, state.H * 0.54, side === 1 ? "#FFD166" : "#FF4D8D", 36, side === 1 ? "⭐" : "⚡");
 
-          const skillName = side === 1 ? "LỘT XÁC TOÀN BỘ" : "NGUYỀN RỦA TOÀN TẬP";
+          const skillName = side === 1 ? "THAY ĐỒ NỮ THẦN" : "THAY ĐỒ TẤU HÀI";
           showToast(`⚡ ${user.nickname} kích hoạt ${skillName}!`, "gift");
-          mc.say(`Chấn động toàn phòng live! ${user.nickname} vừa kích hoạt chiêu ${skillName}!`, true);
+          mc.say(`Chấn động! ${user.nickname} vừa thay toàn bộ tủ đồ sang phong cách ${side === 1 ? "nữ thần" : "tấu hài"}!`, true);
         }
       }
 
@@ -3719,11 +4411,13 @@
         ];
         state.manhuaSubtitle = scenarioSubtitles[idx] || "Mặc gì cho thật ngầu hôm nay?";
         if (idx === 11) {
-          showToast("🔥 CỔNG 12 SUDDEN DEATH — X2 SỨC MẠNH QUÀ TẶNG!", "gift");
+          showToast("🔥 CỔNG CUỐI — CHỌN PHƯƠNG TIỆN XUẤT HÀNH!", "gift");
           sfx.thunder();
-          mc.say("Cổng cuối cùng rồi! X2 sức mạnh quà tặng! Siêu xe Ferrari hay cưỡi lợn hồng đây cả nhà ơi!", true);
+          mc.say("Món cuối cùng rồi! Chọn Siêu xe Ferrari bên trái hay Cưỡi lợn hồng bên phải đây cả nhà ơi!", true);
         } else if (idx === 0) {
-          mc.say(`Cổng 1: ${g.leftName} hay ${g.rightName}? Gõ 1 hoặc 2 ngay nào!`);
+          mc.say(`Món đầu tiên: Chọn ${g.leftName} bên trái hay ${g.rightName} bên phải? Gõ 1 hoặc 2 ngay nào!`);
+        } else if (idx % 3 === 0) {
+          mc.say(`Tiếp theo: Chọn ${g.leftName} hay ${g.rightName} cho bộ đồ này đây cả nhà?`);
         }
         syncHudDom(true);
       }
@@ -3813,13 +4507,13 @@
         sfx.verdict(state.verdictType);
         if (state.verdictType === "beauty") {
           state.charBubble = "Nữ Thần Đăng Quang! 👑✨";
-          mc.say(`Chúc mừng Phe Giải Cứu! Với ${bPct} phần trăm đồ siêu phẩm, nhân vật chính thức đăng quang Nữ Thần rực rỡ!`, true);
+          mc.say(`Xuất sắc! Với ${bPct} phần trăm đồ lộng lẫy, bộ trang phục hôm nay đẹp chuẩn Nữ Thần rực rỡ!`, true);
         } else if (state.verdictType === "troll") {
-          state.charBubble = "Thảm Họa Huyền Thoại! 🤡💥";
-          mc.say(`Trời ơi cười xỉu! Phe Phá Đám thắng áp đảo ${tPct} phần trăm, tạo nên Thảm Họa Thời Trang Huyền Thoại!`, true);
+          state.charBubble = "Phong Cách Độc Lạ! 🤡💥";
+          mc.say(`Trời ơi cười xỉu! Toàn bộ đồ tấu hài chiếm tới ${tPct} phần trăm, tạo nên bộ đồ độc lạ có một không hai!`, true);
         } else {
-          state.charBubble = "Phong cách ngoài hành tinh?! ❓";
-          mc.say("Một phong cách thời trang lai tạo kỳ dị vượt ngoài sức tưởng tượng của loài người!", true);
+          state.charBubble = "Phối Đồ Độc Đáo?! ❓";
+          mc.say("Một bộ phối đồ lai tạo độc đáo vượt ngoài sức tưởng tượng của cả nhà luôn!", true);
         }
         state.charBubbleUntil = performance.now() + 6000;
         syncHudDom(true);
@@ -4075,8 +4769,8 @@
        * 7. FULL-SCENE CANVAS RENDERER (3D AVENUE, GATES, PAPER DOLL, VERDICT)
        * ===================================================================== */
       function drawSkyAndVenueBackdrop(W, H, venue, isVerdict) {
-        // High-Resolution 2D Flower Garden Runway (matching Thế Giới Hoa Viên!)
-        if (!isVerdict && ASSETS.bgGarden.complete && ASSETS.bgGarden.naturalWidth > 0) {
+        // High-Resolution 2D Flower Garden Runway (dùng xuyên suốt cả lúc Phán Quyết để tránh hình người que hoạt hình!)
+        if (ASSETS.bgGarden.complete && ASSETS.bgGarden.naturalWidth > 0) {
           const img = ASSETS.bgGarden;
           const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
           const dw = img.naturalWidth * scale;
@@ -4085,18 +4779,27 @@
           const dy = (H - dh) / 2;
           ctx.drawImage(img, dx, dy, dw, dh);
 
-          // Moving perspective center road dashes
-          const horizonY = H * 0.285;
-          const roadBottomY = H * 0.85;
-          const lines = 8;
-          for (let i = 0; i < lines; i++) {
-            const p = ((i / lines) + state.roadOffset) % 1;
-            const depth = p * p;
-            const y = horizonY + depth * (roadBottomY - horizonY);
-            const dashH = 4 + depth * 30;
-            const dashW = 3 + depth * 9;
-            ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
-            ctx.fillRect(W * 0.5 - dashW / 2, y, dashW, dashH);
+          if (!isVerdict) {
+            // Moving perspective center road dashes
+            const horizonY = H * 0.285;
+            const roadBottomY = H * 0.85;
+            const lines = 8;
+            for (let i = 0; i < lines; i++) {
+              const p = ((i / lines) + state.roadOffset) % 1;
+              const depth = p * p;
+              const y = horizonY + depth * (roadBottomY - horizonY);
+              const dashH = 4 + depth * 30;
+              const dashW = 3 + depth * 9;
+              ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
+              ctx.fillRect(W * 0.5 - dashW / 2, y, dashW, dashH);
+            }
+          } else {
+            // Ánh sáng sân khấu lộng lẫy khi Phán Quyết
+            const spot = ctx.createRadialGradient(W * 0.5, H * 0.52, W * 0.08, W * 0.5, H * 0.52, W * 0.65);
+            spot.addColorStop(0, "rgba(255, 244, 190, 0.22)");
+            spot.addColorStop(1, "rgba(255, 190, 215, 0.20)");
+            ctx.fillStyle = spot;
+            ctx.fillRect(0, 0, W, H);
           }
 
           // 60 FPS Falling flower petals
@@ -4464,18 +5167,18 @@
           ctx.restore();
         });
 
-        // Big Pulsing 3... 2... 1... Countdown in final 3s
+        // Big Pulsing 3... 2... 1... Countdown in final 3s (cleanly between the 2 gates, never behind head)
         if (urgent) {
           const sec = Math.ceil(remaining);
-          const pulse = 1 + (remaining - Math.floor(remaining)) * 0.35;
+          const pulse = 1 + (remaining - Math.floor(remaining)) * 0.3;
           ctx.save();
-          ctx.translate(W * 0.5, H * 0.37);
+          ctx.translate(W * 0.5, H * 0.255);
           ctx.scale(pulse, pulse);
-          ctx.font = '800 54px "Baloo 2", cursive';
+          ctx.font = '800 38px "Baloo 2", cursive';
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.strokeStyle = INK;
-          ctx.lineWidth = 9;
+          ctx.lineWidth = 7;
           ctx.strokeText(String(sec), 0, 0);
           ctx.fillStyle = "#FFD166";
           ctx.fillText(String(sec), 0, 0);
@@ -4489,18 +5192,17 @@
         const mvp = leadingSide === 1 ? (state.topBeauty || state.topTroll) : (state.topTroll || state.topBeauty);
         if (!mvp) return;
 
+        // Vầng sáng hào quang nhẹ dưới mặt sàn ngay dưới chân nhân vật (không cắt ngang đầu gối)
         const cx = W * 0.5;
+        const cy = H * 0.742;
         ctx.save();
-        // Rotating golden aura halo behind character
-        ctx.translate(cx, H * 0.54);
-        ctx.rotate(state.time * 0.7);
-        ctx.strokeStyle = "rgba(255, 209, 102, 0.55)";
-        ctx.lineWidth = 3;
-        ctx.setLineDash([12, 10]);
+        const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, W * 0.16);
+        glow.addColorStop(0, "rgba(255, 224, 120, 0.42)");
+        glow.addColorStop(1, "rgba(255, 224, 120, 0)");
+        ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(0, 0, W * 0.25, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.ellipse(cx, cy, W * 0.16, H * 0.025, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
 
@@ -4536,11 +5238,11 @@
         if (state.phase !== STATE_VERDICT) return;
         ctx.save();
 
-        // Top Verdict Title Banner
+        // Top Verdict Title Banner (đặt cao thoáng ở H*0.135..0.220 để KHÔNG bao giờ che mất tóc/vương miện!)
         const bx = W * 0.08;
-        const by = H * 0.215;
+        const by = H * 0.135;
         const bw = W * 0.84;
-        const bh = H * 0.102;
+        const bh = H * 0.086;
 
         const grad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
         if (state.verdictType === "beauty") {
@@ -4565,29 +5267,29 @@
         ctx.fillStyle = "#fff";
         ctx.strokeStyle = INK;
         ctx.lineWidth = 5;
-        ctx.font = `800 ${Math.round(W * 0.052)}px "Baloo 2", cursive`;
+        ctx.font = `800 ${Math.round(W * 0.050)}px "Baloo 2", cursive`;
         const headline = state.verdictType === "beauty"
           ? "👑 NỮ THẦN ĐĂNG QUANG!"
-          : (state.verdictType === "troll" ? "🤡 THẢM HỌA HUYỀN THOẠI!" : "❓ LAI TẠO KỲ DỊ!");
+          : (state.verdictType === "troll" ? "🤡 PHONG CÁCH ĐỘC LẠ!" : "✨ PHỐI ĐỒ ĐỘC ĐÁO!");
         ctx.strokeText(headline, W * 0.5, by + bh * 0.38, bw - 16);
         ctx.fillText(headline, W * 0.5, by + bh * 0.38, bw - 16);
 
-        ctx.font = `800 ${Math.round(W * 0.032)}px "Nunito", sans-serif`;
-        const sub = `Giải Cứu ${state.verdictBeautyPct}%  •  Phá Đám ${state.verdictTrollPct}%`;
+        ctx.font = `800 ${Math.round(W * 0.031)}px "Nunito", sans-serif`;
+        const sub = `Bên Trái (Gõ 1): ${state.verdictBeautyPct}%  •  Bên Phải (Gõ 2): ${state.verdictTrollPct}%`;
         ctx.fillStyle = "#FFF9F2";
         ctx.strokeStyle = INK;
         ctx.lineWidth = 3.5;
         ctx.strokeText(sub, W * 0.5, by + bh * 0.74, bw - 16);
         ctx.fillText(sub, W * 0.5, by + bh * 0.74, bw - 16);
 
-        // Next Round 3-second retention countdown (at seconds 12..15)
+        // Next Round 3-second retention countdown (ở H*0.230, vẫn nằm hẳn phía trên đỉnh đầu nhân vật!)
         const rem = Math.max(0, state.phaseDuration - state.phaseElapsed);
         if (rem <= 3.5) {
           const nextSc = SCENARIOS[(state.scenarioIndex + 1) % SCENARIOS.length];
           const nx = W * 0.07;
-          const ny = H * 0.325;
+          const ny = H * 0.230;
           const nw = W * 0.86;
-          const nh = 34;
+          const nh = 28;
           ctx.fillStyle = "rgba(255, 249, 242, 0.96)";
           ctx.strokeStyle = INK;
           ctx.lineWidth = 3;
@@ -4626,13 +5328,13 @@
         // 3. MVP Aura behind Character
         drawArenaMvpAura(W, H);
 
-        // 4. 12-Layer Paper Doll Character (Zero-Offset 600x900)
+        // 4. 12-Layer Paper Doll Character (Đẩy nhân vật lên phía trước to rõ hơn)
         ctx.save();
         const isVerdict = state.phase === STATE_VERDICT;
-        const targetCharH = H * (isVerdict ? 0.38 : 0.33);
+        const targetCharH = H * (isVerdict ? 0.42 : 0.40);
         const charScale = targetCharH / 900;
         const charCenterX = W * 0.5;
-        const charTopY = isVerdict ? H * 0.31 : H * 0.335;
+        const charTopY = isVerdict ? H * 0.315 : H * 0.345;
         ctx.translate(charCenterX - 300 * charScale, charTopY);
         ctx.scale(charScale, charScale);
         drawPaperDoll(
@@ -4646,21 +5348,7 @@
 
         // 4b. MVP badge on road removed to prevent overlapping character body
 
-        // 4c. Dynamic Manhua Story Subtitle Overlay (exact match to Thế Giới Hoa Viên ad!)
-        if (state.manhuaSubtitle) {
-          ctx.save();
-          const subY = isVerdict ? H * 0.725 : H * 0.705;
-          ctx.font = `900 ${Math.round(W * 0.044)}px "Baloo 2", cursive`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.strokeStyle = "#1E1B18";
-          ctx.lineWidth = 5;
-          ctx.lineJoin = "round";
-          ctx.strokeText(state.manhuaSubtitle, W * 0.5, subY);
-          ctx.fillStyle = "#FFFFFF";
-          ctx.fillText(state.manhuaSubtitle, W * 0.5, subY);
-          ctx.restore();
-        }
+        // 4c. Dynamic Manhua Story Subtitle Overlay removed per user request
 
         // 5. Character Speech Bubble (khe thoáng trên đỉnh đầu nhân vật)
         if (state.charBubble && now < state.charBubbleUntil) {

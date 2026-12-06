@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tòa Soạn Truy Nã Live — Cuộn Giấy Vẽ Avatar | TikTok Live</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📰</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    :root {
+      --ink: #2B1D14;
+      --paper: #F6ECD4;
+      --gold: #FFD166;
+      --red: #D62828;
+      --cyan: #06D6E8;
+      --pink: #FF4D8D;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #120B07;
+      font-family: 'Nunito', sans-serif;
+      color: #FFF9F2;
+    }
+
+    #app-shell {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 6px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #2D190E 0%, #0D0704 85%);
+    }
+
+    /* ================= 9:16 TIKTOK LIVE STAGE ================= */
+    #stage-frame {
+      position: relative;
+      height: min(98dvh, calc((100vw - 12px) * 16 / 9));
+      width: min(calc(98dvh * 9 / 16), calc(100vw - 12px));
+      aspect-ratio: 9 / 16;
+      max-width: calc(100vw - 12px);
+      border-radius: 22px;
+      overflow: hidden;
+      background: #1B0F08;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(255, 209, 102, 0.25);
+      flex-shrink: 0;
+    }
+
+    #game-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ================= TOP TRANSLUCENT HUD ================= */
+    #hud-top {
+      position: absolute;
+      top: 1.4%;
+      left: 2.8%;
+      right: 2.8%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .top-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(28, 16, 10, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 209, 102, 0.55);
+      border-radius: 999px;
+      padding: 4px 10px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .edition-badge {
+      background: linear-gradient(135deg, #FF9F1C, #D62828);
+      color: #fff;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: clamp(9.5px, 1.3vh, 11.5px);
+      padding: 1px 7px;
+      border-radius: 999px;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .title-text {
+      font-family: 'Baloo 2', cursive;
+      font-size: clamp(11px, 1.65vh, 14px);
+      font-weight: 800;
+      color: #FFF4D6;
+      text-shadow: 0 1px 2px #000;
+      white-space: nowrap;
+    }
+
+    .timer-pill {
+      background: rgba(28, 16, 10, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 209, 102, 0.7);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: 'Baloo 2', cursive;
+      font-size: clamp(10.5px, 1.5vh, 13px);
+      font-weight: 800;
+      color: #FFD166;
+      text-shadow: 0 1px 2px #000;
+      white-space: nowrap;
+    }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(28, 16, 10, 0.68);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: clamp(9.5px, 1.25vh, 11px);
+      font-weight: 800;
+      color: #FDE68A;
+      max-width: 58%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= GUIDE STRIP ABOVE 15% SAFE ZONE ================= */
+    #hud-guide {
+      position: absolute;
+      right: 3%;
+      bottom: 32.5%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .guide-pill {
+      width: fit-content;
+      max-width: 92%;
+      background: rgba(22, 12, 7, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 209, 102, 0.65);
+      border-radius: 10px;
+      padding: 4px 10px;
+      text-align: right;
+      font-family: 'Baloo 2', cursive;
+      font-size: clamp(9.5px, 1.3vh, 11.5px);
+      font-weight: 700;
+      line-height: 1.25;
+      color: #FFF4D6;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+    }
+
+    .guide-pill b { color: #FFD166; }
+
+    /* Bottom 15% Safe Zone stays 100% clean over cozy campfire glow */
+    #safe-zone-guide {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 15%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* ================= EXTERNAL CONTROL PANEL ================= */
+    #panel-toggle-fab,
+    #tts-toggle-fab {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 60;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid #FFD166;
+      background: rgba(28, 16, 10, 0.9);
+      color: #FFD166;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #tts-toggle-fab {
+      right: 58px;
+      font-size: 17px;
+    }
+
+    #tts-toggle-fab.muted {
+      border-color: #9CA3AF;
+      color: #9CA3AF;
+      opacity: 0.85;
+    }
+
+    #control-panel {
+      width: 320px;
+      max-height: 96dvh;
+      overflow-y: auto;
+      background: #1B120C;
+      border: 1.5px solid rgba(255, 209, 102, 0.35);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.7);
+      z-index: 50;
+    }
+
+    #control-panel.hidden {
+      display: none;
+    }
+
+    .cp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 209, 102, 0.2);
+      padding-bottom: 8px;
+    }
+
+    .cp-head h2 {
+      font-family: 'Baloo 2', cursive;
+      font-size: 16px;
+      color: #FFD166;
+    }
+
+    .cp-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cp-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: #FDE68A;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #EF4444;
+      margin-right: 5px;
+    }
+
+    .status-dot.ok { background: #10B981; box-shadow: 0 0 8px #10B981; }
+    .status-dot.wait { background: #F59E0B; }
+
+    .cp-input, .cp-select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      background: #120B07;
+      color: #FFF9F2;
+      font-family: 'Nunito', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .cp-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .cp-btn {
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #2C1D14;
+      color: #FFF9F2;
+      font-family: 'Nunito', sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.12s;
+    }
+
+    .cp-btn:hover { filter: brightness(1.14); }
+    .cp-btn:active { transform: scale(0.97); }
+    .cp-btn.green { background: #059669; border-color: #34D399; }
+    .cp-btn.red { background: #B91C1C; border-color: #F87171; }
+    .cp-btn.gold { background: linear-gradient(135deg, #D97706, #F59E0B); color: #1A0F08; border-color: #FDE68A; }
+    .cp-btn.pink { background: #BE185D; border-color: #F472B6; }
+    .cp-btn.cyan { background: #0E7490; border-color: #22D3EE; }
+
+    .cp-note {
+      font-size: 11px;
+      color: #CBD5E1;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 1080px) {
+      #control-panel {
+        position: fixed;
+        right: 10px;
+        top: 56px;
+        width: min(310px, 88vw);
+        z-index: 40;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button id="tts-toggle-fab" title="Tắt / Bật Giọng AI">🎙️</button>
+  <button id="panel-toggle-fab" title="Mở / Ẩn Bảng Điều Khiển (Phím H)">⚙</button>
+
+  <div id="app-shell">
+    <div id="stage-frame">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- TOP MINIMAL HUD -->
+      <div id="hud-top">
+        <div class="top-bar-row">
+          <div class="title-pill">
+            <span class="edition-badge" id="hud-edition">SỐ 1</span>
+            <span class="title-text">📰 TÒA SOẠN TRUY NÃ LIVE</span>
+          </div>
+          <div class="timer-pill" id="hud-timer">⏱ 03:00</div>
+        </div>
+        <div class="meta-strip">
+          <div class="stat-chip" id="hud-queue">🖨️ Đang chờ vẽ: 0</div>
+          <div class="stat-chip" id="hud-top-vip">👑 Trang nhất: —</div>
+        </div>
+      </div>
+
+      <!-- INTERACTION HINT ABOVE TIKTOK CHAT -->
+      <div id="hud-guide">
+        <div class="guide-pill">
+          🎨 Gõ <b>"in"</b> / <b>"me"</b> để <b>MÁY VẼ ẢNH ĐẠI DIỆN</b>
+        </div>
+        <div class="guide-pill">
+          ❤️ Thả tim / 🔗 Share lên <b>Khung Hoa</b>
+        </div>
+      </div>
+
+      <div id="safe-zone-guide"></div>
+    </div>
+
+    <!-- STREAMER CONTROL PANEL -->
+    <aside id="control-panel">
+      <div class="cp-head">
+        <h2>🖨️ Điều Khiển Máy In Truy Nã</h2>
+        <button class="cp-btn" id="btn-hide-panel" type="button">Ẩn (H)</button>
+      </div>
+
+      <div class="cp-box">
+        <div class="cp-title">
+          <span>📡 Kết Nối TikTok Live</span>
+          <span><span class="status-dot" id="tt-status-dot"></span><span id="tt-conn-badge">Offline</span></span>
+        </div>
+        <input class="cp-input" id="tt-username" type="text" placeholder="@tiktok_username" />
+        <div class="cp-grid-2">
+          <button class="cp-btn green" id="btn-tt-connect" type="button">Kết Nối</button>
+          <button class="cp-btn red" id="btn-tt-disconnect" type="button">Ngắt Kết Nối</button>
+        </div>
+        <div class="cp-note" id="tt-status-text">Chưa kết nối kênh TikTok Live</div>
+      </div>
+
+      <div class="cp-box">
+        <div class="cp-title"><span>🧪 Giả Lập Tương Tác Test</span></div>
+        <div class="cp-grid-2">
+          <button class="cp-btn cyan" id="btn-sim-comment" type="button">💬 Comment "in"</button>
+          <button class="cp-btn pink" id="btn-sim-like" type="button">❤️ +15 Thả Tim</button>
+          <button class="cp-btn green" id="btn-sim-share" type="button">🔗 Chia Sẻ LIVE</button>
+          <button class="cp-btn pink" id="btn-sim-flower" type="button">🌹 Quà Khung Hoa</button>
+          <button class="cp-btn gold" id="btn-sim-vip" type="button">⭐ Quà Trang Nhất</button>
+          <button class="cp-btn" id="btn-sim-burst" type="button">🔥 Test 5 Người</button>
+        </div>
+      </div>
+
+      <div class="cp-box">
+        <div class="cp-title"><span>⚙️ Máy Vẽ &amp; Âm Thanh ASMR</span></div>
+        <div class="cp-grid-2">
+          <button class="cp-btn" id="btn-toggle-bot" type="button">🤖 Auto-Bot: BẬT</button>
+          <button class="cp-btn" id="btn-toggle-sfx" type="button">🔥 ASMR: TẮT</button>
+          <button class="cp-btn" id="btn-toggle-tts" type="button">🎙️ Giọng AI: BẬT</button>
+          <button class="cp-btn" id="btn-cycle-speed" type="button">⚡ Tốc độ: Vừa</button>
+        </div>
+        <div class="cp-grid-2">
+          <button class="cp-btn gold" id="btn-finish-edition" type="button">🏆 Chốt Trang Ngay</button>
+          <button class="cp-btn red" id="btn-clear-paper" type="button">🧻 Cuộn Giấy Mới</button>
+        </div>
+        <div class="cp-note">Phím <b>H</b> ẩn/hiện bảng điều khiển. Tự động tạm dừng Auto-Bot 12s khi có người xem thật tương tác.</div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =====================================================================
+       * 1. COMEDY WANTED HEADLINES & VIETNAMESE DEMO NAMES
+       * ===================================================================== */
+      const CRIMES = [
+        { title: "TRỐN ĐI ĂN CỖ MỘT MÌNH", bounty: "Thánh Ăn Vụng" },
+        { title: "QUÁ ĐẸP TRAI / XINH GÁI GÂY MÊ", bounty: "Vua Trà Đá Vỉa Hè" },
+        { title: "UỐNG TRÀ SỮA KHÔNG RỦ BẠN", bounty: "Fan Cứng Trà Sữa" },
+        { title: "THỨC KHUYA LƯỚT LIVE QUÁ ĐÀ", bounty: "Cú Đêm Chính Hiệu" },
+        { title: "CHUYÊN GIA BÙNG KÈO GIỜ CHÓT", bounty: "Cao Thủ Bún Đậu" },
+        { title: "CƯỜI MỘT MÌNH TRƯỚC MÀN HÌNH", bounty: "Thánh Cà Khịa" },
+        { title: "NỢ NỤ CƯỜI CHƯA CHỊU TRẢ", bounty: "Bậc Thầy Hóng Biến" },
+        { title: "TỘI NHÌN ĐÂU CŨNG THẤY ĐỒ ĂN", bounty: "Trùm Xiên Bẩn" },
+        { title: "ĐỘC THÂN VUI TÍNH CÓ THÂM NIÊN", bounty: "Hội Trưởng FA" },
+        { title: "BẮT GẶP ĐANG CÀY VIEW THẦM LẶNG", bounty: "Khán Giả Vàng" },
+        { title: "SIÊU CẤP MÊ NGỦ QUÊN GIỜ LÀM", bounty: "Bậc Thầy Ngủ Nướng" },
+        { title: "HỨA ĐI NGỦ SỚM MÀ VẪN ONL", bounty: "Chiến Thần Thức Khuya" },
+        { title: "ĐIỆN THOẠI SẮP SẬP VẪN XEM LIVE", bounty: "Fan Trung Thành" },
+        { title: "TỘI THẢ TIM DẠO QUÁ NHIỆT TÌNH", bounty: "Thánh Thả Tim Dạo" }
+      ];
+
+      const STAMPS = ["TRUY NÃ GẤP", "ĐÃ LÊN BÁO", "TIN NÓNG", "ĐỘC QUYỀN"];
+
+      const DEMO_USERS = [
+        { uniqueId: "demo_bemay", nickname: "Bé Mây", color: "#E76F51", profilePictureUrl: "demo://avatar/0" },
+        { uniqueId: "demo_hoangtugio", nickname: "Hoàng Tử Gió", color: "#2A9D8F", profilePictureUrl: "demo://avatar/1" },
+        { uniqueId: "demo_trasua", nickname: "Trà Sữa Ít Đá", color: "#E9C46A", profilePictureUrl: "demo://avatar/2" },
+        { uniqueId: "demo_tuankiet", nickname: "Tuấn Kiệt", color: "#457B9D", profilePictureUrl: "demo://avatar/3" },
+        { uniqueId: "demo_meou", nickname: "Mèo Ú", color: "#F4A261", profilePictureUrl: "demo://avatar/4" },
+        { uniqueId: "demo_linhchi", nickname: "Linh Chi", color: "#9B5DE5", profilePictureUrl: "demo://avatar/5" },
+        { uniqueId: "demo_anba", nickname: "Anh Ba Sài Gòn", color: "#264653", profilePictureUrl: "demo://avatar/6" },
+        { uniqueId: "demo_hongnhung", nickname: "Hồng Nhung", color: "#F15BB5", profilePictureUrl: "demo://avatar/7" },
+        { uniqueId: "demo_quocbao", nickname: "Quốc Bảo", color: "#00BBF9", profilePictureUrl: "demo://avatar/8" },
+        { uniqueId: "demo_thotrang", nickname: "Thỏ Trắng", color: "#FB5607", profilePictureUrl: "demo://avatar/9" }
+      ];
+
+      /* =====================================================================
+       * 2. WEB AUDIO API ASMR (PLOTTER HUM + PEN SCRATCH + STAMP + CAMPFIRE)
+       * ===================================================================== */
+      class ASMRSoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = false;
+          this.campfireNode = null;
+          this.campfireGain = null;
+          this.lastScratchAt = 0;
+        }
+
+        ensureCtx() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        toggle(force) {
+          this.enabled = force !== undefined ? force : !this.enabled;
+          if (this.enabled) {
+            this.startCampfire();
+          } else {
+            this.stopCampfire();
+          }
+          return this.enabled;
+        }
+
+        startCampfire() {
+          const ctx = this.ensureCtx();
+          if (!ctx || this.campfireNode) return;
+          const sr = ctx.sampleRate;
+          const len = sr * 2;
+          const buf = ctx.createBuffer(1, len, sr);
+          const data = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            last = (last + 0.04 * w) / 1.04;
+            const crackle = Math.random() < 0.0022 ? (Math.random() - 0.5) * 0.75 : 0;
+            data[i] = last * 0.55 + crackle;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = 620;
+          filter.Q.value = 0.7;
+
+          const gain = ctx.createGain();
+          gain.gain.value = 0.14;
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start();
+          this.campfireNode = src;
+          this.campfireGain = gain;
+        }
+
+        stopCampfire() {
+          if (this.campfireNode) {
+            try { this.campfireNode.stop(); } catch (_) {}
+            this.campfireNode = null;
+          }
+        }
+
+        playPenStroke() {
+          if (!this.enabled) return;
+          const now = performance.now();
+          if (now - this.lastScratchAt < 95) return;
+          this.lastScratchAt = now;
+
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(160 + Math.random() * 90, t);
+          osc.frequency.exponentialRampToValueAtTime(110, t + 0.06);
+          g.gain.setValueAtTime(0.025, t);
+          g.gain.exponentialRampToValueAtTime(0.0008, t + 0.065);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.07);
+        }
+
+        playStampThud(tier = 1) {
+          if (!this.enabled) return;
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = tier >= 3 ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(tier >= 3 ? 440 : 190, t);
+          osc.frequency.exponentialRampToValueAtTime(55, t + 0.14);
+          g.gain.setValueAtTime(0.14, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.17);
+        }
+      }
+
+      /* =====================================================================
+       * 3. VIETNAMESE AI MC (READS NEWLY PRINTED VIEWERS & CRIMES)
+       * ===================================================================== */
+      class VirtualMC {
+        constructor() {
+          this.enabled = true;
+          this.lastSpokenAt = 0;
+          this.voice = null;
+          this.initVoices();
+        }
+
+        initVoices() {
+          if (!("speechSynthesis" in window)) return;
+          const pick = () => {
+            const list = window.speechSynthesis.getVoices();
+            this.voice = list.find((v) => /vi/i.test(v.lang)) || null;
+          };
+          pick();
+          window.speechSynthesis.onvoiceschanged = pick;
+        }
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (!this.enabled && "speechSynthesis" in window) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+          }
+          return this.enabled;
+        }
+
+        say(text, priority = false) {
+          if (!this.enabled || !("speechSynthesis" in window)) return;
+          const now = performance.now();
+          if (!priority && (window.speechSynthesis.speaking || now - this.lastSpokenAt < 5200)) return;
+          try {
+            if (priority) window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "vi-VN";
+            if (this.voice) u.voice = this.voice;
+            u.rate = 1.06;
+            u.pitch = 1.04;
+            window.speechSynthesis.speak(u);
+            this.lastSpokenAt = now;
+          } catch (_) {}
+        }
+      }
+
+      /* =====================================================================
+       * 4. CANVAS SETUP & AVATAR CACHE
+       * ===================================================================== */
+      const canvas = document.getElementById("game-canvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const stageFrame = document.getElementById("stage-frame");
+
+      const asmr = new ASMRSoundEngine();
+      const mc = new VirtualMC();
+
+      const avatarCache = new Map();
+
+      function renderDemoPortraitCanvas(idx) {
+        const c = document.createElement("canvas");
+        c.width = 180;
+        c.height = 180;
+        const g = c.getContext("2d");
+
+        const bgThemes = [
+          ["#FF9A9E", "#FECFEF"],
+          ["#0F2027", "#2C5364"],
+          ["#A8EDEA", "#FED6E3"],
+          ["#1D4350", "#A43931"],
+          ["#74EBD5", "#9FACE6"],
+          ["#FBC2EB", "#A6C1EE"],
+          ["#F6D365", "#FDA085"],
+          ["#FF758C", "#FF7EB3"],
+          ["#141E30", "#243B55"],
+          ["#FFE29F", "#FFA99F"]
+        ];
+        const [c1, c2] = bgThemes[idx % bgThemes.length];
+        const bg = g.createLinearGradient(0, 0, 180, 180);
+        bg.addColorStop(0, c1);
+        bg.addColorStop(1, c2);
+        g.fillStyle = bg;
+        g.fillRect(0, 0, 180, 180);
+
+        // Ambient bokeh / scenic circle highlight
+        g.fillStyle = "rgba(255,255,255,0.22)";
+        g.beginPath();
+        g.arc(34, 38, 22, 0, Math.PI * 2);
+        g.arc(148, 46, 14, 0, Math.PI * 2);
+        g.fill();
+
+        const shirtColors = ["#FF5D8F", "#2563EB", "#F59E0B", "#0EA5E9", "#DC2626", "#7C3AED", "#059669", "#EC4899", "#06B6D4", "#F97316"];
+        const skinTones = ["#FFE0C8", "#F7C9A8", "#FFE5D0", "#F3C39D", "#FFF6EA", "#FFFFFF", "#F1BE95", "#FFE2CE", "#E2E8F0", "#FFFDF9"];
+        const shirt = shirtColors[idx % shirtColors.length];
+        const skin = skinTones[idx % skinTones.length];
+
+        // Shoulders / outfit
+        g.fillStyle = shirt;
+        g.beginPath();
+        g.ellipse(90, 168, 62, 42, 0, Math.PI, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = "#2B1D14";
+        g.lineWidth = 3;
+        g.stroke();
+
+        // Collar detail
+        g.fillStyle = "#FFF8EE";
+        g.beginPath();
+        g.moveTo(68, 134);
+        g.lineTo(90, 152);
+        g.lineTo(112, 134);
+        g.closePath();
+        g.fill();
+
+        if (idx === 4) {
+          // Shiba puppy in Santa hat (Mèo Ú)
+          g.fillStyle = "#E89B48";
+          g.beginPath();
+          g.moveTo(44, 72); g.lineTo(54, 34); g.lineTo(78, 54); g.closePath();
+          g.moveTo(136, 72); g.lineTo(126, 34); g.lineTo(102, 54); g.closePath();
+          g.fill();
+          g.fillStyle = "#F4B465";
+          g.beginPath();
+          g.ellipse(90, 96, 46, 42, 0, 0, Math.PI * 2);
+          g.fill();
+          g.strokeStyle = "#2B1D14"; g.lineWidth = 3; g.stroke();
+          // Cream cheeks
+          g.fillStyle = "#FFF5E4";
+          g.beginPath();
+          g.ellipse(90, 110, 34, 24, 0, 0, Math.PI * 2);
+          g.fill();
+          // Santa hat
+          g.fillStyle = "#DC2626";
+          g.beginPath();
+          g.moveTo(52, 58); g.quadraticCurveTo(95, 16, 134, 58); g.closePath();
+          g.fill(); g.stroke();
+          g.fillStyle = "#FFFFFF";
+          g.beginPath(); g.roundRect(48, 52, 84, 15, 7); g.fill(); g.stroke();
+          g.beginPath(); g.arc(135, 56, 10, 0, Math.PI * 2); g.fill(); g.stroke();
+          // Cute dog eyes & nose
+          g.fillStyle = "#1E1B18";
+          g.beginPath(); g.arc(71, 90, 5.5, 0, Math.PI * 2); g.arc(109, 90, 5.5, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#FFF";
+          g.beginPath(); g.arc(69, 88, 2, 0, Math.PI * 2); g.arc(107, 88, 2, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#1E1B18";
+          g.beginPath(); g.ellipse(90, 102, 8, 5.5, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#FB7185";
+          g.beginPath(); g.ellipse(90, 117, 6, 8, 0, 0, Math.PI); g.fill();
+          return c;
+        }
+
+        if (idx === 5 || idx === 9) {
+          // Calico Cat with crown (5) or Cute Bunny (9)
+          const isBunny = idx === 9;
+          g.fillStyle = isBunny ? "#FFFDF9" : "#FFF8F0";
+          g.strokeStyle = "#2B1D14";
+          g.lineWidth = 3;
+          g.beginPath();
+          if (isBunny) {
+            g.ellipse(64, 40, 12, 30, -0.15, 0, Math.PI * 2);
+            g.ellipse(116, 40, 12, 30, 0.15, 0, Math.PI * 2);
+          } else {
+            g.moveTo(46, 72); g.lineTo(52, 32); g.lineTo(78, 56); g.closePath();
+            g.moveTo(134, 72); g.lineTo(128, 32); g.lineTo(102, 56); g.closePath();
+          }
+          g.fill(); g.stroke();
+
+          if (isBunny) {
+            g.fillStyle = "#FDA4AF";
+            g.beginPath();
+            g.ellipse(64, 42, 6, 18, -0.15, 0, Math.PI * 2);
+            g.ellipse(116, 42, 6, 18, 0.15, 0, Math.PI * 2);
+            g.fill();
+          }
+
+          g.fillStyle = "#FFFFFF";
+          g.beginPath(); g.ellipse(90, 96, 44, 39, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+          if (!isBunny) {
+            // Gold mini crown
+            g.fillStyle = "#FBBF24";
+            g.beginPath();
+            g.moveTo(68, 56); g.lineTo(72, 36); g.lineTo(83, 47); g.lineTo(90, 32);
+            g.lineTo(97, 47); g.lineTo(108, 36); g.lineTo(112, 56); g.closePath();
+            g.fill(); g.stroke();
+          }
+          // Rosy cheeks + sparkling eyes
+          g.fillStyle = "rgba(251, 113, 133, 0.45)";
+          g.beginPath(); g.ellipse(62, 104, 9, 5, 0, 0, Math.PI * 2); g.ellipse(118, 104, 9, 5, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#1E1B18";
+          g.beginPath(); g.arc(72, 92, 6, 0, Math.PI * 2); g.arc(108, 92, 6, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#FFF";
+          g.beginPath(); g.arc(70, 90, 2.3, 0, Math.PI * 2); g.arc(106, 90, 2.3, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#FB7185";
+          g.beginPath(); g.arc(90, 101, 4, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(85, 107, 5, 0, Math.PI); g.arc(95, 107, 5, 0, Math.PI); g.stroke();
+          return c;
+        }
+
+        if (idx === 2) {
+          // Cute Boba Tea Mascot (Trà Sữa Ít Đá)
+          g.fillStyle = "#5C3D2E";
+          g.fillRect(102, 22, 12, 38);
+          g.fillStyle = "#FDE68A";
+          g.strokeStyle = "#2B1D14";
+          g.lineWidth = 3;
+          g.beginPath();
+          g.moveTo(54, 54); g.lineTo(126, 54); g.lineTo(116, 138); g.lineTo(64, 138); g.closePath();
+          g.fill(); g.stroke();
+          // Cream lid
+          g.fillStyle = "#FFF1F2";
+          g.beginPath(); g.roundRect(48, 44, 84, 15, 8); g.fill(); g.stroke();
+          // Pearls
+          g.fillStyle = "#291810";
+          for (const [px, py] of [[72, 126], [86, 129], [100, 125], [110, 130], [79, 118], [95, 119]]) {
+            g.beginPath(); g.arc(px, py, 5.5, 0, Math.PI * 2); g.fill();
+          }
+          // Kawaii face
+          g.fillStyle = "#1E1B18";
+          g.beginPath(); g.arc(75, 86, 5, 0, Math.PI * 2); g.arc(105, 86, 5, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#FB7185";
+          g.beginPath(); g.arc(65, 94, 6, 0, Math.PI * 2); g.arc(115, 94, 6, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(90, 92, 7, 0.1, Math.PI - 0.1); g.stroke();
+          return c;
+        }
+
+        // Expressive Human / Anime Portrait (idx 0,1,3,6,7,8)
+        const hairPalette = ["#2B1D14", "#1E293B", "#4C1D95", "#0F172A", "#92400E", "#1F2937", "#111827", "#78350F", "#312E81", "#374151"];
+        const hair = hairPalette[idx % hairPalette.length];
+        const isFemale = idx === 0 || idx === 7;
+
+        // Back hair
+        g.fillStyle = hair;
+        g.strokeStyle = "#1E1B18";
+        g.lineWidth = 3;
+        if (isFemale) {
+          g.beginPath();
+          g.roundRect(42, 46, 96, 86, 40);
+          g.fill();
+          if (idx === 0) {
+            // Twin buns + pink ribbons
+            g.beginPath(); g.arc(48, 52, 16, 0, Math.PI * 2); g.arc(132, 52, 16, 0, Math.PI * 2); g.fill();
+            g.fillStyle = "#FF4D8D";
+            g.beginPath(); g.arc(48, 66, 7, 0, Math.PI * 2); g.arc(132, 66, 7, 0, Math.PI * 2); g.fill();
+          }
+        }
+
+        // Face oval + neck
+        g.fillStyle = skin;
+        g.fillRect(80, 122, 20, 20);
+        g.beginPath();
+        g.ellipse(90, 92, 36, 40, 0, 0, Math.PI * 2);
+        g.fill(); g.stroke();
+
+        // Rosy blush
+        g.fillStyle = "rgba(244, 63, 94, 0.28)";
+        g.beginPath(); g.ellipse(66, 100, 8, 4.5, 0, 0, Math.PI * 2); g.ellipse(114, 100, 8, 4.5, 0, 0, Math.PI * 2); g.fill();
+
+        // Hair bangs
+        g.fillStyle = hair;
+        g.beginPath();
+        g.arc(90, 74, 38, Math.PI * 0.96, Math.PI * 2.04);
+        g.lineTo(116, 74);
+        g.lineTo(100, 62);
+        g.lineTo(86, 76);
+        g.lineTo(72, 62);
+        g.closePath();
+        g.fill();
+
+        // Conical hat (Anh Ba Sài Gòn idx 6) or Headphones (idx 3)
+        if (idx === 6) {
+          g.fillStyle = "#FCD34D";
+          g.beginPath();
+          g.moveTo(32, 64); g.lineTo(90, 22); g.lineTo(148, 64); g.closePath();
+          g.fill(); g.stroke();
+        } else if (idx === 3) {
+          g.strokeStyle = "#38BDF8"; g.lineWidth = 7;
+          g.beginPath(); g.arc(90, 82, 42, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+          g.fillStyle = "#0284C7";
+          g.fillRect(42, 76, 12, 26);
+          g.fillRect(126, 76, 12, 26);
+        }
+
+        // Eyes / Cool Sunglasses (idx 1, idx 8)
+        if (idx === 1 || idx === 8) {
+          g.fillStyle = idx === 8 ? "#06B6D4" : "#111827";
+          g.strokeStyle = "#FFF";
+          g.lineWidth = 2;
+          g.beginPath();
+          g.roundRect(57, 81, 28, 16, 5);
+          g.roundRect(95, 81, 28, 16, 5);
+          g.fill(); g.stroke();
+          g.fillRect(85, 86, 10, 4);
+        } else {
+          g.fillStyle = "#1E1B18";
+          g.beginPath(); g.arc(73, 91, 5.2, 0, Math.PI * 2); g.arc(107, 91, 5.2, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#FFFFFF";
+          g.beginPath(); g.arc(71, 89, 2, 0, Math.PI * 2); g.arc(105, 89, 2, 0, Math.PI * 2); g.fill();
+        }
+
+        // Smile
+        g.strokeStyle = "#7C2D12";
+        g.lineWidth = 2.5;
+        g.beginPath();
+        g.arc(90, 108, 9, 0.15 * Math.PI, 0.85 * Math.PI);
+        g.stroke();
+
+        return c;
+      }
+
+      function initDemoAvatars() {
+        DEMO_USERS.forEach((u, idx) => {
+          if (!u.profilePictureUrl) return;
+          const canvas = renderDemoPortraitCanvas(idx);
+          avatarCache.set(u.profilePictureUrl, {
+            img: canvas,
+            loaded: true,
+            failed: false,
+            color: u.color,
+            name: u.nickname
+          });
+        });
+      }
+
+      function getAvatarImage(url, fallbackName, fallbackColor) {
+        if (!url) return null;
+        if (avatarCache.has(url)) return avatarCache.get(url);
+        const img = new Image();
+        const rec = { img, loaded: false, failed: false, color: fallbackColor || "#D97706", name: fallbackName || "?" };
+        img.onload = () => { rec.loaded = true; };
+        img.onerror = () => { rec.failed = true; };
+        img.src = url;
+        avatarCache.set(url, rec);
+        return rec;
+      }
+
+      /* =====================================================================
+       * 5. GAME STATE & PLOTTER LAYOUT ENGINE
+       * ===================================================================== */
+      const EDITION_DURATION = 180; // 3 phút chốt Trang Bìa
+      const SPEED_PRESETS = [
+        { name: "Chill", secPerCard: 3.4 },
+        { name: "Vừa",   secPerCard: 2.3 },
+        { name: "Nhanh", secPerCard: 1.45 }
+      ];
+
+      const state = {
+        W: 1080,
+        H: 1920,
+        dpr: 1,
+        time: 0,
+        edition: 1,
+        editionElapsed: 0,
+        finaleUntil: 0,
+        finaleWinner: null,
+
+        autoBot: true,
+        speedIdx: 1,
+        lastRealInteractionAt: 0,
+        lastBotAt: 0,
+
+        // Paper & Plotter geometry (normalized inside 1080x1920)
+        scrollY: 0,
+        targetScrollY: 0,
+        nextCursorY: 190,     // paper-space Y for next row
+        rowOpenCard: null,    // if 1 regular/flower card placed on left half of current row
+
+        cards: [],            // printed / currently printing cards on paper
+        queue: [],            // waiting queue items
+        activeCard: null,     // card currently being drawn by XY gantry
+
+        headX: 540,
+        headY: 500,
+        targetHeadX: 540,
+        targetHeadY: 500,
+
+        userLikes: new Map(),
+        userCommentCooldown: new Map(),
+        userPrintCounts: new Map(),
+        topViewer: null,
+
+        embers: [],
+        sparks: [],
+        stampsFx: []
+      };
+
+      function resizeCanvas() {
+        const rect = stageFrame.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        state.dpr = dpr;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(canvas.width / state.W, 0, 0, canvas.height / state.H, 0, 0);
+      }
+      window.addEventListener("resize", resizeCanvas);
+
+      function initEmbers() {
+        state.embers = [];
+        for (let i = 0; i < 48; i++) {
+          state.embers.push({
+            x: 180 + Math.random() * 720,
+            y: 1450 + Math.random() * 460,
+            vx: (Math.random() - 0.5) * 32,
+            vy: -45 - Math.random() * 90,
+            r: 2 + Math.random() * 4.5,
+            life: Math.random(),
+            hue: 18 + Math.random() * 34
+          });
+        }
+      }
+
+      /* =====================================================================
+       * 6. QUEUE & PLACEMENT LOGIC (2-COLUMN OR FULL-WIDTH VIP)
+       * ===================================================================== */
+      function pickCrime(nickname) {
+        const c = CRIMES[Math.floor(Math.random() * CRIMES.length)];
+        const st = STAMPS[Math.floor(Math.random() * STAMPS.length)];
+        return { title: c.title, bounty: c.bounty, stamp: st };
+      }
+
+      function enqueuePrint(user, tier = 1, sourceLabel = "Comment") {
+        const uid = user.uniqueId || user.nickname || ("u_" + Math.random());
+        const nickname = String(user.nickname || uid).slice(0, 18);
+
+        // Nếu đang có thẻ thường nằm trong hàng đợi, tương tác mới (Tim/Share/Quà) sẽ nâng cấp thẻ đó!
+        const existingIdx = state.queue.findIndex((q) => q.uid === uid);
+        if (existingIdx !== -1) {
+          if (tier > state.queue[existingIdx].tier) {
+            state.queue[existingIdx].tier = tier;
+            state.queue[existingIdx].sourceLabel = sourceLabel;
+            // Đưa thẻ vừa nâng cấp lên đầu hàng đợi
+            const [item] = state.queue.splice(existingIdx, 1);
+            state.queue.unshift(item);
+          }
+          return;
+        }
+
+        // Giới hạn hàng đợi tối đa 40 slot để chống lag khi phòng đông
+        if (state.queue.length >= 40 && tier === 1) return;
+
+        const crime = pickCrime(nickname);
+        const palette = ["#E76F51", "#2A9D8F", "#457B9D", "#9B5DE5", "#D62828", "#0081A7"];
+        const color = palette[Math.abs(nickname.charCodeAt(0) || 0) % palette.length];
+        if (user.profilePictureUrl) getAvatarImage(user.profilePictureUrl, nickname, color);
+
+        const job = {
+          uid,
+          nickname,
+          avatarUrl: user.profilePictureUrl || "",
+          color,
+          tier, // 1 = Thường, 2 = Khung Hoa Đào (Tim/Share/Hoa hồng), 3 = Trang Nhất VIP (Quà lớn)
+          sourceLabel,
+          isDemo: sourceLabel === "Demo" || sourceLabel === "Mở màn",
+          title: crime.title,
+          bounty: crime.bounty,
+          stamp: tier === 3 ? "GƯƠNG MẶT BÌA" : (tier === 2 ? "TIN NÓNG HOA" : crime.stamp)
+        };
+
+        // Ưu tiên VIP & Khung Hoa lên trước
+        if (tier >= 2) {
+          const insertAt = state.queue.findIndex((q) => q.tier < tier);
+          if (insertAt === -1) state.queue.push(job);
+          else state.queue.splice(insertAt, 0, job);
+        } else {
+          state.queue.push(job);
+        }
+        syncHudDom();
+      }
+
+      function placeNextCardFromQueue() {
+        if (state.activeCard || state.queue.length === 0) return;
+        const job = state.queue.shift();
+
+        const paperLeft = 148;
+        const paperW = 784;
+        const gap = 22;
+        const padX = 28;
+        const innerW = paperW - padX * 2;
+
+        let x, y, w, h;
+        if (job.tier === 3) {
+          // Trang Nhất Bìa Báo Khổ Đại: chiếm trọn 2 cột
+          if (state.rowOpenCard) {
+            state.nextCursorY += state.rowOpenCard.h + 24;
+            state.rowOpenCard = null;
+          }
+          w = innerW;
+          h = 370;
+          x = paperLeft + padX;
+          y = state.nextCursorY;
+          state.nextCursorY += h + 26;
+        } else {
+          const colW = (innerW - gap) / 2;
+          const cardH = job.tier === 2 ? 338 : 316;
+          if (!state.rowOpenCard) {
+            // Đặt cột trái (hoặc xen kẽ nhẹ)
+            w = colW;
+            h = cardH;
+            x = paperLeft + padX;
+            y = state.nextCursorY;
+            state.rowOpenCard = { y, h };
+          } else {
+            // Đặt cột phải cùng hàng
+            w = colW;
+            h = cardH;
+            x = paperLeft + padX + colW + gap;
+            y = state.rowOpenCard.y;
+            const rowH = Math.max(state.rowOpenCard.h, h);
+            state.nextCursorY += rowH + 24;
+            state.rowOpenCard = null;
+          }
+        }
+
+        // Cuộn giấy xuống để vùng đang in luôn nằm gọn ngay giữa máy in (y_screen ~ 480..860)
+        const desiredPrintScreenY = 560;
+        if (y + state.targetScrollY > desiredPrintScreenY) {
+          state.targetScrollY = desiredPrintScreenY - y;
+        }
+
+        const card = {
+          ...job,
+          x,
+          y,
+          w,
+          h,
+          progress: 0,
+          done: false,
+          stampedAt: 0
+        };
+        state.cards.push(card);
+        state.activeCard = card;
+
+        // Cắt bớt các thẻ đã trôi khuất dưới cuộn giấy để giữ 60 FPS mãi mãi
+        while (state.cards.length > 26 && state.cards[0] !== state.activeCard) {
+          state.cards.shift();
+        }
+
+        // Thống kê Gương mặt Trang Nhất
+        const prevScore = state.userPrintCounts.get(card.uid) || { name: card.nickname, avatarUrl: card.avatarUrl, score: 0 };
+        prevScore.score += card.tier === 3 ? 10 : (card.tier === 2 ? 3 : 1);
+        state.userPrintCounts.set(card.uid, prevScore);
+        let best = null;
+        for (const rec of state.userPrintCounts.values()) {
+          if (!best || rec.score > best.score) best = rec;
+        }
+        state.topViewer = best;
+        syncHudDom();
+      }
+
+      /* =====================================================================
+       * 7. INPUT HANDLERS (CHAT, LIKE, SHARE, GIFT)
+       * ===================================================================== */
+      function handleComment(user, comment, isReal = false) {
+        if (isReal) state.lastRealInteractionAt = performance.now();
+        const now = performance.now();
+        const uid = user.uniqueId || user.nickname || "guest";
+        const last = state.userCommentCooldown.get(uid) || 0;
+        if (now - last < 4500) return;
+        state.userCommentCooldown.set(uid, now);
+        enqueuePrint(user, 1, "Comment");
+      }
+
+      function handleLike(user, likeCount, isReal = false) {
+        if (isReal) state.lastRealInteractionAt = performance.now();
+        const uid = user.uniqueId || user.nickname || "guest";
+        const count = Math.max(1, Number(likeCount) || 1);
+        const total = (state.userLikes.get(uid) || 0) + count;
+        const triggers = Math.floor(total / 15);
+        state.userLikes.set(uid, total % 15);
+        if (triggers > 0) {
+          enqueuePrint(user, 2, "Thả Tim");
+        }
+      }
+
+      function handleShare(user, isReal = false) {
+        if (isReal) state.lastRealInteractionAt = performance.now();
+        enqueuePrint(user, 2, "Chia Sẻ");
+      }
+
+      function handleGift(user, diamonds, forcedTier = null, isReal = false) {
+        if (isReal) state.lastRealInteractionAt = performance.now();
+        const d = Number(diamonds) || 1;
+        const tier = forcedTier || (d >= 20 ? 3 : 2);
+        enqueuePrint(user, tier, tier === 3 ? "Trang Nhất" : "Khung Hoa");
+      }
+
+      /* =====================================================================
+       * 8. UPDATE LOOP (60 FPS DRIVEN BY WEB WORKER)
+       * ===================================================================== */
+      function update(dt) {
+        state.time += dt;
+        const now = performance.now();
+
+        // Edition 3-minute timer
+        state.editionElapsed += dt;
+        if (state.editionElapsed >= EDITION_DURATION) {
+          triggerEditionFinale();
+        }
+
+        // Smart Idle Bot: tạm dừng ít nhất 18s khi có tương tác thật, giãn nhịp tự nhiên 7–13s
+        if (state.autoBot && now - state.lastRealInteractionAt > 18000) {
+          const botGap = state.nextBotDelay || 8500;
+          if (!state.activeCard && state.queue.length < 2 && now - state.lastBotAt > botGap) {
+            state.lastBotAt = now;
+            state.nextBotDelay = 7000 + Math.random() * 6000;
+            const demo = DEMO_USERS[Math.floor(Math.random() * DEMO_USERS.length)];
+            const tier = Math.random() < 0.20 ? 2 : 1;
+            enqueuePrint(demo, tier, "Demo");
+          }
+        }
+
+        // Pick next card if idle
+        if (!state.activeCard && state.queue.length > 0) {
+          placeNextCardFromQueue();
+        }
+
+        // Smooth paper scrolling downward (scrollY advances toward targetScrollY)
+        state.scrollY += (state.targetScrollY - state.scrollY) * Math.min(1, dt * 5.2);
+
+        // Animate XY Plotter Head drawing the active card
+        if (state.activeCard) {
+          const c = state.activeCard;
+          const speed = SPEED_PRESETS[state.speedIdx].secPerCard * (c.tier === 3 ? 1.35 : 1);
+          c.progress = Math.min(1, c.progress + dt / speed);
+
+          const screenCardY = c.y + state.scrollY;
+          const p = c.progress;
+
+          if (p < 0.22) {
+            // Phase 1: Trace outer vintage border clockwise
+            const u = p / 0.22;
+            if (u < 0.25) {
+              state.targetHeadX = c.x + (u / 0.25) * c.w;
+              state.targetHeadY = screenCardY;
+            } else if (u < 0.5) {
+              state.targetHeadX = c.x + c.w;
+              state.targetHeadY = screenCardY + ((u - 0.25) / 0.25) * c.h;
+            } else if (u < 0.75) {
+              state.targetHeadX = c.x + c.w - ((u - 0.5) / 0.25) * c.w;
+              state.targetHeadY = screenCardY + c.h;
+            } else {
+              state.targetHeadX = c.x;
+              state.targetHeadY = screenCardY + c.h - ((u - 0.75) / 0.25) * c.h;
+            }
+          } else if (p < 0.62) {
+            // Phase 2: Plot circular portrait avatar in rapid zig-zag raster sweep
+            const u = (p - 0.22) / 0.40;
+            const avCx = c.tier === 3 ? c.x + 150 : c.x + c.w * 0.5;
+            const avCy = c.tier === 3 ? screenCardY + 195 : screenCardY + 128;
+            const avR = c.tier === 3 ? 96 : 68;
+            state.targetHeadX = avCx + Math.sin(u * Math.PI * 10) * avR * 0.9;
+            state.targetHeadY = avCy - avR + u * avR * 2;
+          } else if (p < 0.92) {
+            // Phase 3: Write Nickname, Crime Headline & Bounty lines
+            const u = (p - 0.62) / 0.30;
+            const textStartX = c.tier === 3 ? c.x + 280 : c.x + 24;
+            const textW = c.tier === 3 ? c.w - 310 : c.w - 48;
+            const baseTextY = c.tier === 3 ? screenCardY + 115 : screenCardY + 215;
+            const line = Math.floor(u * 3);
+            const lu = (u * 3) % 1;
+            state.targetHeadX = textStartX + lu * textW;
+            state.targetHeadY = baseTextY + line * 36 + Math.sin(u * 60) * 6;
+          } else {
+            // Phase 4: Stamp position!
+            state.targetHeadX = c.x + c.w * 0.74;
+            state.targetHeadY = screenCardY + c.h * 0.80;
+          }
+
+          asmr.playPenStroke();
+
+          if (Math.random() < 0.55) {
+            state.sparks.push({
+              x: state.headX,
+              y: state.headY,
+              vx: (Math.random() - 0.5) * 70,
+              vy: -20 - Math.random() * 55,
+              life: 0.35 + Math.random() * 0.2,
+              maxLife: 0.55,
+              color: c.tier === 3 ? "#FFD166" : (c.tier === 2 ? "#FF70A6" : "#FF9F1C")
+            });
+          }
+
+          if (c.progress >= 1 && !c.done) {
+            c.done = true;
+            c.stampedAt = now;
+            asmr.playStampThud(c.tier);
+            for (let i = 0; i < (c.tier === 3 ? 22 : 10); i++) {
+              state.sparks.push({
+                x: state.headX,
+                y: state.headY,
+                vx: (Math.random() - 0.5) * 200,
+                vy: (Math.random() - 0.5) * 200,
+                life: 0.6,
+                maxLife: 0.6,
+                color: c.tier === 3 ? "#FFD166" : "#D62828"
+              });
+            }
+            if (!c.isDemo && (c.tier >= 2 || Math.random() < 0.45)) {
+              mc.say(`Lên báo rồi! Gương mặt ${c.nickname} vừa xuất hiện với hồ sơ ${c.title.toLowerCase()}.`, c.tier === 3);
+            } else if (c.isDemo && Math.random() < 0.18) {
+              mc.say(`Trang báo mới vừa in xong hồ sơ của ${c.nickname}.`, false);
+            }
+            state.activeCard = null;
+          }
+        } else {
+          // Idle gentle park at top center
+          state.targetHeadX = 540 + Math.sin(state.time * 1.1) * 40;
+          state.targetHeadY = 440;
+        }
+
+        // Smooth physical gantry servo tracking
+        state.headX += (state.targetHeadX - state.headX) * Math.min(1, dt * 16);
+        state.headY += (state.targetHeadY - state.headY) * Math.min(1, dt * 16);
+
+        // Update campfire embers
+        for (const e of state.embers) {
+          e.x += e.vx * dt + Math.sin(state.time * 3 + e.y * 0.02) * 0.6;
+          e.y += e.vy * dt;
+          e.life -= dt * 0.45;
+          if (e.life <= 0 || e.y < 1260) {
+            e.x = 240 + Math.random() * 600;
+            e.y = 1780 + Math.random() * 140;
+            e.life = 0.8 + Math.random() * 0.5;
+          }
+        }
+
+        // Update pen sparks
+        for (let i = state.sparks.length - 1; i >= 0; i--) {
+          const sp = state.sparks[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.life -= dt;
+          if (sp.life <= 0) state.sparks.splice(i, 1);
+        }
+
+        syncHudDom();
+      }
+
+      function triggerEditionFinale() {
+        state.editionElapsed = 0;
+        state.finaleWinner = state.topViewer ? { ...state.topViewer } : null;
+        state.finaleUntil = performance.now() + 7500;
+        if (state.finaleWinner) {
+          mc.say(`Chốt Trang Bìa Số ${state.edition}! Vinh danh Gương Mặt Nổi Bật nhất: ${state.finaleWinner.name}!`, true);
+        }
+        state.edition += 1;
+        state.userPrintCounts.clear();
+        state.topViewer = null;
+      }
+
+      /* =====================================================================
+       * 9. RENDERER (1080x1920 9:16 DESK + PLOTTER + WANTED PAPER + CAMPFIRE)
+       * ===================================================================== */
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawWrappedText(text, cx, y, maxW, lineH, maxLines = 2) {
+        const words = String(text).split(/\s+/);
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const test = cur ? cur + " " + w : w;
+          if (ctx.measureText(test).width > maxW && cur) {
+            lines.push(cur);
+            cur = w;
+            if (lines.length === maxLines - 1) break;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        if (lines.length > maxLines) lines.length = maxLines;
+        lines.forEach((ln, idx) => {
+          ctx.fillText(ln, cx, y + idx * lineH, maxW);
+        });
+      }
+
+      function drawWantedCard(c) {
+        const sy = c.y + state.scrollY;
+        if (sy > 1320 || sy + c.h < 180) return;
+
+        const p = c.progress;
+        ctx.save();
+
+        // 1. Progressive Frame & Background Card Accent
+        const frameP = Math.min(1, p / 0.22);
+        if (c.tier === 3) {
+          // Trang Nhất VIP: nền giấy ngà ánh vàng + viền đôi hoàng kim
+          ctx.fillStyle = `rgba(255, 245, 205, ${0.85 * frameP})`;
+          roundRect(c.x, sy, c.w, c.h, 12);
+          ctx.fill();
+          ctx.strokeStyle = "#B45309";
+          ctx.lineWidth = 4.5;
+          ctx.setLineDash([c.w * 4 * frameP, c.w * 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          if (frameP > 0.8) {
+            ctx.strokeStyle = "#F59E0B";
+            ctx.lineWidth = 2;
+            roundRect(c.x + 7, sy + 7, c.w - 14, c.h - 14, 8);
+            ctx.stroke();
+          }
+        } else if (c.tier === 2) {
+          // Khung Hoa Đào / Đèn Lồng
+          ctx.fillStyle = `rgba(255, 238, 242, ${0.65 * frameP})`;
+          roundRect(c.x, sy, c.w, c.h, 10);
+          ctx.fill();
+          ctx.strokeStyle = "#9D174D";
+          ctx.lineWidth = 3.2;
+          ctx.setLineDash([c.w * 4 * frameP, c.w * 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          if (frameP > 0.7) {
+            // Hoa đào & đèn lồng trang trí 4 góc
+            ctx.font = "26px 'Segoe UI Emoji', sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("🌸", c.x + 22, sy + 24);
+            ctx.fillText("🏮", c.x + c.w - 22, sy + 24);
+            ctx.fillText("🌸", c.x + 22, sy + c.h - 22);
+            ctx.fillText("🌸", c.x + c.w - 22, sy + c.h - 22);
+          }
+        } else {
+          // Thẻ Truy Nã Cổ Điển (Comment miễn phí)
+          ctx.strokeStyle = "#2B1D14";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([(c.w + c.h) * 2 * frameP, (c.w + c.h) * 2]);
+          roundRect(c.x, sy, c.w, c.h, 6);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Top Wanted Header Ribbon inside Card
+        if (p > 0.14) {
+          const headAlpha = Math.min(1, (p - 0.14) / 0.12);
+          ctx.save();
+          ctx.globalAlpha = headAlpha;
+          ctx.fillStyle = c.tier === 3 ? "#B91C1C" : (c.tier === 2 ? "#BE185D" : "#2B1D14");
+          ctx.font = c.tier === 3 ? "800 26px 'Baloo 2', cursive" : "800 20px 'Baloo 2', cursive";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const headerTxt = c.tier === 3
+            ? "★ TIN ĐẶC BIỆT • TRANG NHẤT ★"
+            : (c.tier === 2 ? "🌸 TRUY NÃ ĐẶC BIỆT 🌸" : "WANTED • TRUY NÃ");
+          if (c.tier === 3) {
+            ctx.fillText(headerTxt, c.x + c.w * 0.5, sy + 30);
+          } else {
+            ctx.fillText(headerTxt, c.x + c.w * 0.5, sy + 26);
+          }
+          ctx.restore();
+        }
+
+        // 2. Progressive Circular Avatar Reveal (p = 0.22..0.62)
+        if (p > 0.22) {
+          const avP = Math.min(1, (p - 0.22) / 0.40);
+          const avCx = c.tier === 3 ? c.x + 150 : c.x + c.w * 0.5;
+          const avCy = c.tier === 3 ? sy + 195 : sy + 124;
+          const avR = c.tier === 3 ? 96 : 68;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+          ctx.clip();
+
+          // Scanline vertical reveal synced to plotter head sweep!
+          ctx.beginPath();
+          ctx.rect(avCx - avR, avCy - avR, avR * 2, avR * 2 * avP);
+          ctx.clip();
+
+          const rec = getAvatarImage(c.avatarUrl, c.nickname, c.color);
+          if (rec && rec.loaded) {
+            ctx.drawImage(rec.img, avCx - avR, avCy - avR, avR * 2, avR * 2);
+            // Slight warm vintage paper blend
+            ctx.fillStyle = "rgba(246, 236, 212, 0.10)";
+            ctx.fillRect(avCx - avR, avCy - avR, avR * 2, avR * 2);
+          } else {
+            // Crisp painted avatar initial fallback
+            const grad = ctx.createLinearGradient(avCx - avR, avCy - avR, avCx + avR, avCy + avR);
+            grad.addColorStop(0, c.color);
+            grad.addColorStop(1, "#2B1D14");
+            ctx.fillStyle = grad;
+            ctx.fillRect(avCx - avR, avCy - avR, avR * 2, avR * 2);
+            ctx.fillStyle = "#FFF9F2";
+            ctx.font = `800 ${Math.round(avR * 0.92)}px 'Baloo 2', cursive`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(c.nickname.charAt(0).toUpperCase(), avCx, avCy + 3);
+          }
+          ctx.restore();
+
+          // Avatar circle border
+          ctx.strokeStyle = c.tier === 3 ? "#D97706" : "#2B1D14";
+          ctx.lineWidth = c.tier === 3 ? 4.5 : 3;
+          ctx.beginPath();
+          ctx.arc(avCx, avCy, avR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * avP);
+          ctx.stroke();
+        }
+
+        // 3. Progressive Nickname + Comedy Crime + Bounty (p = 0.62..0.92)
+        if (p > 0.62) {
+          const tp = Math.min(1, (p - 0.62) / 0.30);
+          ctx.save();
+          ctx.globalAlpha = tp;
+          const textCx = c.tier === 3 ? c.x + 280 + (c.w - 305) / 2 : c.x + c.w * 0.5;
+          const maxTextW = c.tier === 3 ? c.w - 310 : c.w - 28;
+          const startY = c.tier === 3 ? sy + 108 : sy + 214;
+
+          // Nickname with heart flourish
+          ctx.fillStyle = "#2B1D14";
+          ctx.font = c.tier === 3 ? "800 32px 'Baloo 2', cursive" : "800 22px 'Baloo 2', cursive";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`♡ ${c.nickname} ♡`, textCx, startY, maxTextW);
+
+          // Crime Headline
+          ctx.fillStyle = c.tier === 3 ? "#991B1B" : "#4A3222";
+          ctx.font = c.tier === 3 ? "800 23px 'Nunito', sans-serif" : "800 16px 'Nunito', sans-serif";
+          drawWrappedText(c.title, textCx, startY + (c.tier === 3 ? 52 : 34), maxTextW, c.tier === 3 ? 28 : 20, 2);
+
+          // Comedy Profile Tag
+          ctx.fillStyle = c.tier === 3 ? "#B45309" : "#9A3412";
+          ctx.font = c.tier === 3 ? "900 24px 'Baloo 2', cursive" : "800 17px 'Baloo 2', cursive";
+          ctx.fillText(`🏷️ Hồ sơ: ${c.bounty}`, textCx, startY + (c.tier === 3 ? 132 : 84), maxTextW);
+          ctx.restore();
+        }
+
+        // 4. Red Rubber Stamp Slam (p >= 0.92) — stamped neatly at portrait top-right so text stays 100% legible
+        if (p >= 0.92) {
+          const sp = Math.min(1, (p - 0.92) / 0.08);
+          const slamScale = 1 + (1 - sp) * 0.8;
+          ctx.save();
+          ctx.translate(c.tier === 3 ? c.x + c.w - 86 : c.x + c.w - 64, sy + (c.tier === 3 ? 72 : 64));
+          ctx.rotate(-0.24);
+          ctx.scale(slamScale, slamScale);
+          ctx.globalAlpha = 0.86 * sp;
+          ctx.strokeStyle = c.tier === 3 ? "#D97706" : "#C81E1E";
+          ctx.lineWidth = 2.6;
+          ctx.strokeRect(-50, -14, 100, 28);
+          ctx.fillStyle = c.tier === 3 ? "#B45309" : "#C81E1E";
+          ctx.font = "900 13px 'Baloo 2', cursive";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(c.stamp, 0, 1);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function drawPlotterDeskAndPaper(W, H) {
+        // 1. Warm Oak Wood Desk (y = 0..1360)
+        const wood = ctx.createLinearGradient(0, 0, W, 1360);
+        wood.addColorStop(0, "#5C361D");
+        wood.addColorStop(0.5, "#784928");
+        wood.addColorStop(1, "#3A2010");
+        ctx.fillStyle = wood;
+        ctx.fillRect(0, 0, W, 1360);
+
+        // Subtle wood planks
+        ctx.strokeStyle = "rgba(25, 12, 5, 0.25)";
+        ctx.lineWidth = 2;
+        for (let px = 120; px < W; px += 180) {
+          ctx.beginPath();
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, 1360);
+          ctx.stroke();
+        }
+
+        // Top printer frame bar
+        ctx.fillStyle = "#1E1612";
+        ctx.fillRect(40, 155, W - 80, 38);
+        ctx.fillStyle = "#3E2F26";
+        ctx.fillRect(40, 155, W - 80, 10);
+
+        // 2. Cream Newspaper/Wanted Paper Scroll (x=148..932, y=185..1240)
+        const pLeft = 148, pW = 784, pTop = 185, pBot = 1225;
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+        ctx.shadowBlur = 28;
+        ctx.shadowOffsetY = 18;
+        const paperGrad = ctx.createLinearGradient(0, pTop, 0, pBot + 40);
+        paperGrad.addColorStop(0, "#E7D7B4");
+        paperGrad.addColorStop(0.12, "#F6ECD4");
+        paperGrad.addColorStop(0.86, "#F3E7C9");
+        paperGrad.addColorStop(1, "#C9B48A");
+        ctx.fillStyle = paperGrad;
+        roundRect(pLeft, pTop, pW, pBot - pTop + 34, 24);
+        ctx.fill();
+        ctx.restore();
+
+        // Clip cards strictly inside paper scroll
+        ctx.save();
+        roundRect(pLeft, pTop, pW, pBot - pTop + 30, 22);
+        ctx.clip();
+
+        // Subtle vintage newsprint fiber texture scrolling with paper
+        ctx.strokeStyle = "rgba(130, 100, 60, 0.08)";
+        ctx.lineWidth = 1.5;
+        const offsetMod = ((state.scrollY % 60) + 60) % 60;
+        for (let fy = pTop + offsetMod; fy < pBot; fy += 60) {
+          ctx.beginPath();
+          ctx.moveTo(pLeft, fy);
+          ctx.lineTo(pLeft + pW, fy);
+          ctx.stroke();
+        }
+
+        // Draw all printed & active cards
+        for (const c of state.cards) {
+          drawWantedCard(c);
+        }
+
+        // Bottom curled edge shading on paper
+        const curlShade = ctx.createLinearGradient(0, pBot - 45, 0, pBot + 36);
+        curlShade.addColorStop(0, "rgba(40, 22, 8, 0)");
+        curlShade.addColorStop(0.7, "rgba(40, 22, 8, 0.25)");
+        curlShade.addColorStop(1, "rgba(20, 10, 4, 0.72)");
+        ctx.fillStyle = curlShade;
+        ctx.fillRect(pLeft, pBot - 45, pW, 82);
+        ctx.restore();
+      }
+
+      function drawMechanicalGantry(W, H) {
+        const railL = 78, railR = W - 78, railTop = 190, railBot = 1130;
+
+        // Left & Right Brushed Steel Y-Rails
+        [railL, railR].forEach((rx) => {
+          const rg = ctx.createLinearGradient(rx - 14, 0, rx + 14, 0);
+          rg.addColorStop(0, "#4B5563");
+          rg.addColorStop(0.4, "#E5E7EB");
+          rg.addColorStop(1, "#374151");
+          ctx.fillStyle = rg;
+          roundRect(rx - 12, railTop, 24, railBot - railTop, 8);
+          ctx.fill();
+          // Mounting blocks
+          ctx.fillStyle = "#6B7280";
+          roundRect(rx - 20, railTop - 12, 40, 46, 8);
+          ctx.fill();
+          roundRect(rx - 20, railBot - 22, 40, 46, 8);
+          ctx.fill();
+        });
+
+        // Horizontal Moving Bridge Bar (follows headY clamped inside rail range)
+        const barY = Math.max(240, Math.min(1060, state.headY));
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 10;
+        const bg = ctx.createLinearGradient(0, barY - 11, 0, barY + 11);
+        bg.addColorStop(0, "#6B7280");
+        bg.addColorStop(0.4, "#F3F4F6");
+        bg.addColorStop(1, "#374151");
+        ctx.fillStyle = bg;
+        ctx.fillRect(railL - 10, barY - 10, railR - railL + 20, 20);
+        ctx.restore();
+
+        // Side sliders on rails
+        [railL, railR].forEach((rx) => {
+          ctx.fillStyle = "#9CA3AF";
+          ctx.strokeStyle = "#1F2937";
+          ctx.lineWidth = 2;
+          roundRect(rx - 18, barY - 22, 36, 44, 7);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Sliding Metallic Print-Head Carriage (at headX, barY)
+        const hx = Math.max(175, Math.min(905, state.headX));
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 8;
+        const hg = ctx.createLinearGradient(hx - 34, barY - 34, hx + 34, barY + 34);
+        hg.addColorStop(0, "#E5E7EB");
+        hg.addColorStop(0.5, "#9CA3AF");
+        hg.addColorStop(1, "#4B5563");
+        ctx.fillStyle = hg;
+        roundRect(hx - 34, barY - 30, 68, 60, 12);
+        ctx.fill();
+        ctx.strokeStyle = "#1F2937";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // Active glowing pen/laser tip + sparks while drawing
+        if (state.activeCard) {
+          const pulse = 0.7 + Math.sin(state.time * 28) * 0.3;
+          ctx.save();
+          ctx.fillStyle = state.activeCard.tier === 3
+            ? `rgba(255, 209, 102, ${pulse})`
+            : `rgba(255, 110, 60, ${pulse})`;
+          ctx.beginPath();
+          ctx.arc(hx, barY + 26, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Pen sparks
+        for (const sp of state.sparks) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawCozyCampfireZone(W, H) {
+        // Dark hearth backdrop below paper curl (y = 1250..1920)
+        const hearth = ctx.createLinearGradient(0, 1230, 0, H);
+        hearth.addColorStop(0, "rgba(18, 9, 4, 0.0)");
+        hearth.addColorStop(0.18, "rgba(18, 9, 4, 0.94)");
+        hearth.addColorStop(1, "#0B0503");
+        ctx.fillStyle = hearth;
+        ctx.fillRect(0, 1230, W, H - 1230);
+
+        const fx = W * 0.5;
+        const fy = 1765;
+
+        // Warm pulsing firelight glow
+        const glowR = 390 + Math.sin(state.time * 7) * 28;
+        const glow = ctx.createRadialGradient(fx, fy - 70, 20, fx, fy - 40, glowR);
+        glow.addColorStop(0, "rgba(255, 150, 40, 0.45)");
+        glow.addColorStop(0.5, "rgba(210, 60, 10, 0.22)");
+        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 1250, W, H - 1250);
+
+        // Campfire Stone Ring
+        ctx.fillStyle = "#3E322C";
+        for (let i = 0; i < 9; i++) {
+          const rx = fx - 210 + i * 52;
+          const ry = fy + 62 + Math.sin(i * 1.3) * 10;
+          ctx.beginPath();
+          ctx.ellipse(rx, ry, 34, 20, (i - 4) * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Crossed Wooden Logs
+        ctx.save();
+        [[-0.24, -10], [0.24, -6], [0.02, 16]].forEach(([rot, dy]) => {
+          ctx.save();
+          ctx.translate(fx, fy + dy + 22);
+          ctx.rotate(rot);
+          const lg = ctx.createLinearGradient(-150, -18, -150, 18);
+          lg.addColorStop(0, "#4E2A16");
+          lg.addColorStop(0.5, "#2E160A");
+          lg.addColorStop(1, "#1C0C05");
+          ctx.fillStyle = lg;
+          roundRect(-145, -18, 290, 36, 12);
+          ctx.fill();
+          ctx.restore();
+        });
+        ctx.restore();
+
+        // Layered Flickering Flames
+        const t = state.time;
+        for (let i = 0; i < 7; i++) {
+          const offset = (i - 3) * 34;
+          const sway = Math.sin(t * (7 + i) + i) * 16;
+          const fh = (155 - Math.abs(i - 3) * 22) + Math.sin(t * 11 + i * 2) * 22;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(fx + offset - 36, fy + 16);
+          ctx.quadraticCurveTo(fx + offset - 28 + sway * 0.4, fy - fh * 0.55, fx + offset + sway, fy - fh);
+          ctx.quadraticCurveTo(fx + offset + 30 + sway * 0.4, fy - fh * 0.5, fx + offset + 36, fy + 16);
+          ctx.closePath();
+
+          const fg = ctx.createLinearGradient(fx, fy + 16, fx, fy - fh);
+          fg.addColorStop(0, "rgba(255, 80, 10, 0.85)");
+          fg.addColorStop(0.55, "rgba(255, 165, 30, 0.78)");
+          fg.addColorStop(1, "rgba(255, 240, 140, 0.25)");
+          ctx.fillStyle = fg;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Rising Glowing Embers
+        for (const e of state.embers) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, e.life));
+          ctx.fillStyle = `hsl(${e.hue}, 100%, 66%)`;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawEditionFinaleOverlay(W, H) {
+        if (performance.now() > state.finaleUntil || !state.finaleWinner) return;
+        const w = state.finaleWinner;
+        ctx.save();
+        ctx.fillStyle = "rgba(18, 10, 5, 0.78)";
+        ctx.fillRect(0, 0, W, H);
+
+        const bx = 110, by = 430, bw = W - 220, bh = 580;
+        const bg = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+        bg.addColorStop(0, "#FFF3C4");
+        bg.addColorStop(1, "#FDE68A");
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = "#D97706";
+        ctx.lineWidth = 8;
+        roundRect(bx, by, bw, bh, 28);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#B91C1C";
+        ctx.font = "900 44px 'Baloo 2', cursive";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`🏆 GƯƠNG MẶT TRANG BÌA SỐ ${state.edition - 1}`, W * 0.5, by + 76);
+
+        const avCx = W * 0.5, avCy = by + 275, avR = 135;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+        ctx.clip();
+        const rec = getAvatarImage(w.avatarUrl, w.name, "#D97706");
+        if (rec && rec.loaded) {
+          ctx.drawImage(rec.img, avCx - avR, avCy - avR, avR * 2, avR * 2);
+        } else {
+          ctx.fillStyle = "#D97706";
+          ctx.fillRect(avCx - avR, avCy - avR, avR * 2, avR * 2);
+          ctx.fillStyle = "#fff";
+          ctx.font = "900 120px 'Baloo 2', cursive";
+          ctx.fillText(w.name.charAt(0).toUpperCase(), avCx, avCy + 6);
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = "#B45309";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#2B1D14";
+        ctx.font = "900 48px 'Baloo 2', cursive";
+        ctx.fillText(`👑 ${w.name}`, W * 0.5, by + 475, bw - 60);
+        ctx.fillStyle = "#9A3412";
+        ctx.font = "800 28px 'Nunito', sans-serif";
+        ctx.fillText("Chuẩn bị sang cuộn báo mới...", W * 0.5, by + 530);
+        ctx.restore();
+      }
+
+      function render() {
+        const W = state.W, H = state.H;
+        drawPlotterDeskAndPaper(W, H);
+        drawMechanicalGantry(W, H);
+        drawCozyCampfireZone(W, H);
+        drawEditionFinaleOverlay(W, H);
+      }
+
+      /* =====================================================================
+       * 10. HUD DOM SYNC, SOCKET.IO & CONTROLS
+       * ===================================================================== */
+      const dom = {
+        edition: document.getElementById("hud-edition"),
+        timer: document.getElementById("hud-timer"),
+        queue: document.getElementById("hud-queue"),
+        topVip: document.getElementById("hud-top-vip"),
+        panel: document.getElementById("control-panel"),
+        ttDot: document.getElementById("tt-status-dot"),
+        ttBadge: document.getElementById("tt-conn-badge"),
+        ttText: document.getElementById("tt-status-text"),
+        ttUser: document.getElementById("tt-username"),
+        btnBot: document.getElementById("btn-toggle-bot"),
+        btnSfx: document.getElementById("btn-toggle-sfx"),
+        btnTts: document.getElementById("btn-toggle-tts"),
+        btnSpeed: document.getElementById("btn-cycle-speed")
+      };
+
+      let lastHudUpdate = 0;
+      function syncHudDom() {
+        const now = performance.now();
+        if (now - lastHudUpdate < 160) return;
+        lastHudUpdate = now;
+
+        const rem = Math.max(0, Math.ceil(EDITION_DURATION - state.editionElapsed));
+        const mm = String(Math.floor(rem / 60)).padStart(2, "0");
+        const ss = String(rem % 60).padStart(2, "0");
+        dom.edition.textContent = `SỐ ${state.edition}`;
+        dom.timer.textContent = `⏱ ${mm}:${ss}`;
+        dom.queue.textContent = `🖨️ Đang chờ vẽ: ${state.queue.length}`;
+        dom.topVip.textContent = state.topViewer ? `👑 Trang nhất: ${state.topViewer.name}` : "👑 Trang nhất: —";
+      }
+
+      // Socket.IO connection to SharedTikTokService (server.js)
+      let socket = null;
+      if (typeof io === "function") {
+        socket = io(window.location.origin, { transports: ["websocket", "polling"] });
+
+        socket.on("tiktok_status", (st) => {
+          dom.ttText.textContent = st.message || (st.connected ? `Đang kết nối @${st.username}` : "Chưa kết nối");
+          dom.ttDot.className = "status-dot " + (st.connected ? "ok" : (st.connecting ? "wait" : ""));
+          dom.ttBadge.textContent = st.connected ? `@${st.username}` : (st.connecting ? "Đang nối..." : "Offline");
+          if (st.username && !dom.ttUser.value) dom.ttUser.value = st.username;
+        });
+
+        socket.on("tiktok_chat", (p) => handleComment(p, p.comment, true));
+        socket.on("tiktok_like", (p) => handleLike(p, p.likeCount, true));
+        socket.on("tiktok_share", (p) => handleShare(p, true));
+        socket.on("tiktok_gift", (p) => handleGift(p, p.totalDiamonds || p.diamondCount || 1, null, true));
+      }
+
+      // Controls wiring
+      document.getElementById("panel-toggle-fab").onclick = () => dom.panel.classList.toggle("hidden");
+      document.getElementById("btn-hide-panel").onclick = () => dom.panel.classList.add("hidden");
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "h" || e.key === "H") {
+          if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+          dom.panel.classList.toggle("hidden");
+        }
+      });
+
+      document.getElementById("btn-tt-connect").onclick = () => {
+        if (!socket) return;
+        socket.emit("connect_tiktok", { username: dom.ttUser.value.trim() });
+      };
+      document.getElementById("btn-tt-disconnect").onclick = () => {
+        if (socket) socket.emit("disconnect_tiktok");
+      };
+
+      const pickSimUser = () => DEMO_USERS[Math.floor(Math.random() * DEMO_USERS.length)];
+      document.getElementById("btn-sim-comment").onclick = () => handleComment(pickSimUser(), "in", false);
+      document.getElementById("btn-sim-like").onclick = () => handleLike(pickSimUser(), 15, false);
+      document.getElementById("btn-sim-share").onclick = () => handleShare(pickSimUser(), false);
+      document.getElementById("btn-sim-flower").onclick = () => handleGift(pickSimUser(), 1, 2, false);
+      document.getElementById("btn-sim-vip").onclick = () => handleGift(pickSimUser(), 100, 3, false);
+      document.getElementById("btn-sim-burst").onclick = () => {
+        for (let i = 0; i < 5; i++) {
+          const u = DEMO_USERS[(Math.floor(Math.random() * DEMO_USERS.length) + i) % DEMO_USERS.length];
+          enqueuePrint({ ...u, uniqueId: u.uniqueId + "_" + i + "_" + Date.now() }, i === 4 ? 2 : 1, "Burst");
+        }
+      };
+
+      dom.btnBot.onclick = () => {
+        state.autoBot = !state.autoBot;
+        dom.btnBot.textContent = `🤖 Auto-Bot: ${state.autoBot ? "BẬT" : "TẮT"}`;
+      };
+      dom.btnSfx.onclick = () => {
+        const on = asmr.toggle();
+        dom.btnSfx.textContent = `🔥 ASMR: ${on ? "BẬT" : "TẮT"}`;
+      };
+      const ttsFab = document.getElementById("tts-toggle-fab");
+      function toggleTts() {
+        const on = mc.toggle();
+        dom.btnTts.textContent = on ? "🎙️ Giọng AI: BẬT" : "🔇 Giọng AI: TẮT";
+        ttsFab.textContent = on ? "🎙️" : "🔇";
+        ttsFab.classList.toggle("muted", !on);
+        ttsFab.title = on ? "Giọng AI đang BẬT (bấm để tắt)" : "Giọng AI đang TẮT (bấm để bật)";
+      }
+      dom.btnTts.onclick = toggleTts;
+      ttsFab.onclick = toggleTts;
+      dom.btnSpeed.onclick = () => {
+        state.speedIdx = (state.speedIdx + 1) % SPEED_PRESETS.length;
+        dom.btnSpeed.textContent = `⚡ Tốc độ: ${SPEED_PRESETS[state.speedIdx].name}`;
+      };
+      document.getElementById("btn-finish-edition").onclick = () => triggerEditionFinale();
+      document.getElementById("btn-clear-paper").onclick = () => {
+        state.cards = [];
+        state.queue = [];
+        state.activeCard = null;
+        state.rowOpenCard = null;
+        state.scrollY = 0;
+        state.targetScrollY = 0;
+        state.nextCursorY = 190;
+        syncHudDom();
+      };
+
+      /* =====================================================================
+       * 11. 60 FPS WEB WORKER LOOP (CHỐNG ĐỨNG HÌNH KHI ẨN CỬA SỔ)
+       * ===================================================================== */
+      function initGameLoop() {
+        if (window.innerWidth <= 1080) dom.panel.classList.add("hidden");
+        initDemoAvatars();
+        resizeCanvas();
+        initEmbers();
+
+        // In sẵn 2 tấm mở đầu cho sinh động ngay khi bật stream
+        enqueuePrint(DEMO_USERS[0], 1, "Mở màn");
+        enqueuePrint(DEMO_USERS[1], 2, "Mở màn");
+
+        let lastTime = performance.now();
+        const step = () => {
+          const now = performance.now();
+          const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+          lastTime = now;
+          update(dt);
+          render();
+        };
+
+        try {
+          const blob = new Blob([
+            "setInterval(() => postMessage(1), 1000 / 60);"
+          ], { type: "application/javascript" });
+          const worker = new Worker(URL.createObjectURL(blob));
+          worker.onmessage = step;
+        } catch (_) {
+          const loop = () => { step(); requestAnimationFrame(loop); };
+          requestAnimationFrame(loop);
+        }
+      }
+
+      initGameLoop();
+    })();
+  </script>
+</body>
+</html>

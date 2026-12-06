@@ -78,6 +78,12 @@
     .card.makeover:hover {
       box-shadow: 0 0 32px rgba(255, 77, 141, 0.45);
     }
+    .card.wanted {
+      border-color: rgba(255, 183, 3, 0.78);
+    }
+    .card.wanted:hover {
+      box-shadow: 0 0 32px rgba(255, 159, 28, 0.5);
+    }
     .badge {
       display: inline-block;
       font-size: 11px;
@@ -99,6 +105,10 @@
     .card.makeover .badge {
       background: rgba(6, 214, 232, 0.2);
       color: #67e8f9;
+    }
+    .card.wanted .badge {
+      background: rgba(255, 159, 28, 0.22);
+      color: #fcd34d;
     }
     .card h2 {
       font-size: 22px;
@@ -130,6 +140,10 @@
       background: linear-gradient(90deg, #06d6e8, #ff4d8d);
       color: #fff;
     }
+    .card.wanted .launch-btn {
+      background: linear-gradient(90deg, #d97706, #dc2626);
+      color: #fff;
+    }
   </style>
 </head>
 <body>
@@ -139,6 +153,15 @@
   </div>
 
   <div class="cards" style="max-width: 1080px;">
+    <a class="card wanted" href="/games/inbaotruyna/">
+      <div>
+        <span class="badge">MỚI • MÁY VẼ XY 2.5D + LỬA TRẠI ASMR</span>
+        <h2>📰 Tòa Soạn Truy Nã Live</h2>
+        <p>Máy vẽ cơ khí tự động in Avatar + Tên + Tít Báo Truy Nã hài hước lên cuộn giấy dài 60 FPS! Kết hợp lửa trại ASMR, Khung Hoa Đào, Trang Nhất VIP &amp; MC AI đọc tên.</p>
+      </div>
+      <div class="launch-btn">Mở Tòa Soạn Truy Nã →</div>
+    </a>
+
     <a class="card makeover" href="/games/duongdualotxac/">
       <div>
         <span class="badge">MỚI • 12-LAYER PAPER DOLL • 20 KỊCH BẢN</span>
